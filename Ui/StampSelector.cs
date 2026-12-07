@@ -1,0 +1,211 @@
+using Godot;
+using MegaCrit.Sts2.Core.Nodes.Screens.Map;
+using Sts2Loc;
+
+namespace Sts2MapStamps.Ui;
+
+/// <summary>
+/// The stamp picker, opened from the map toolbar: a grid of small previews, grouped exactly as the
+/// browser groups them. Clicking one selects it AND arms the paster, so the flow is
+/// "pick -> click the map" with no second button press.
+///
+/// Tiles are clickable Controls rather than cloned game buttons on purpose: the only button art on
+/// the map screen is the 60px toolbar icon, which cannot hold a preview. The tile frame + hover
+/// highlight is drawn instead, so this stays readable without inventing fake chrome.
+/// </summary>
+internal static class StampSelector
+{
+    private const string PanelName = "Sts2StampSelector";
+    private const float TileSize = 128f;
+    private const float GroupTileSize = 104f;
+    private const int Columns = 5;
+
+    internal static void Toggle(NMapScreen screen, Control toolbar)
+    {
+        var existing = Find(screen);
+        if (existing is not null) { Dismiss(existing); return; }
+
+        try
+        {
+            screen.AddChild(Build(screen, toolbar));
+        }
+        catch (Exception ex)
+        {
+            Main.Logger.Error($"Could not open the stamp selector: {ex}");
+        }
+    }
+
+    /// <summary>
+    /// A panel that is mid-QueueFree still answers GetNodeOrNull, which is what made the compendium
+    /// browser throw ObjectDisposedException on its second open. Treat a dying panel as absent.
+    /// </summary>
+    private static Control? Find(Node parent)
+    {
+        var node = parent.GetNodeOrNull<Control>(PanelName);
+        if (node is null || !GodotObject.IsInstanceValid(node) || node.IsQueuedForDeletion())
+            return null;
+        return node;
+    }
+
+    private static void Dismiss(Control panel)
+    {
+        panel.GetParent()?.RemoveChild(panel);
+        panel.QueueFree();
+    }
+
+    private static Control Build(NMapScreen screen, Control toolbar)
+    {
+        var panel = new Control
+        {
+            Name = PanelName,
+            AnchorRight = 1f,
+            AnchorBottom = 1f,
+            MouseFilter = Control.MouseFilterEnum.Stop,     // click-off to dismiss
+        };
+        panel.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true }) Dismiss(panel);
+        };
+
+        panel.AddChild(new ColorRect
+        {
+            Color = new Color(0f, 0f, 0f, 0.74f),
+            AnchorRight = 1f, AnchorBottom = 1f,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        });
+
+        var column = new VBoxContainer
+        {
+            AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 0.1f, AnchorBottom = 0.9f,
+            OffsetLeft = -400f, OffsetRight = 400f,
+            MouseFilter = Control.MouseFilterEnum.Pass,
+        };
+        panel.AddChild(column);
+
+        column.AddChild(Styling.Heading(L.T("CHOOSE WHAT TO PASTE")));
+        column.AddChild(Styling.Body(L.F(
+            "Loaded: {0}. Groups are set up in the compendium, under Stamps.",
+            StampLibrary.PasteTargetName)));
+
+        if (StampLibrary.Count == 0)
+        {
+            column.AddChild(Styling.Body(L.T(
+                "You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
+                "Stamps in the compendium to draw one on a blank pad.")));
+        }
+
+        // Groups are paste material too, so they are loadable here rather than only from the
+        // compendium -- switching set mid-run should not mean leaving the map.
+        if (StampLibrary.Groups.Count > 0)
+        {
+            column.AddChild(Styling.Body(L.T("Groups:")));
+
+            var groupStrip = new ScrollContainer
+            {
+                CustomMinimumSize = new Vector2(0f, GroupTileSize + 34f),
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                VerticalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            };
+            column.AddChild(groupStrip);
+
+            var groupRow = new HBoxContainer();
+            groupStrip.AddChild(groupRow);
+
+            foreach (var group in StampLibrary.Groups.ToList())
+            {
+                var captured = group;
+                var members = StampLibrary.MembersOf(captured);
+                if (members.Count == 0) continue;
+
+                bool chosen = ReferenceEquals(StampLibrary.SelectedGroup, captured);
+
+                // The group's first member stands in as its icon, as on the groups page.
+                groupRow.AddChild(Tiles.StampTile(members[0], GroupTileSize, chosen, () =>
+                {
+                    StampLibrary.UseGroup(captured);
+                    Main.Logger.Info($"Loaded group '{captured.Name}' " +
+                                     $"({members.Count} stamp(s), " +
+                                     $"{(captured.Randomize ? "random" : "in order")}).");
+                    Dismiss(panel);
+                    PasteMode.Enter(screen, toolbar);
+                }, captionOverride: $"{captured.Name} ({members.Count})"));
+            }
+        }
+
+        var scroll = new ScrollContainer
+        {
+            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+        };
+        column.AddChild(scroll);
+
+        var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        scroll.AddChild(list);
+
+        foreach (var group in StampLibrary.ByGroup())
+        {
+            if (group.Stamps.Count == 0) continue;
+            list.AddChild(Styling.Heading(group.Group));
+
+            var grid = new GridContainer { Columns = Columns };
+            list.AddChild(grid);
+
+            foreach (var stamp in group.Stamps)
+            {
+                var captured = stamp;
+                bool chosen = StampLibrary.SelectedGroup is null &&
+                              ReferenceEquals(StampLibrary.Selected, captured);
+
+                grid.AddChild(Tiles.StampTile(captured, TileSize, chosen, () =>
+                {
+                    StampLibrary.Selected = captured;
+                    Main.Logger.Info($"Selected '{captured.Name}'.");
+                    Dismiss(panel);
+                    PasteMode.Enter(screen, toolbar);   // selecting arms the paster, per the design
+                }));
+            }
+        }
+
+        var buttons = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 52f) };
+        column.AddChild(buttons);
+
+        // Keeps "save what I just drew" available now that the toolbar is down to two buttons.
+        buttons.AddChild(Styling.Button(L.T("SAVE DRAWING"), () =>
+        {
+            SaveCurrentDrawing();
+            Dismiss(panel);
+            Toggle(screen, toolbar);        // reopen so the new stamp shows up
+        }, primary: true));
+
+        buttons.AddChild(Styling.Button(L.T("CLOSE"), () => Dismiss(panel)));
+
+        return panel;
+    }
+
+    /// <summary>Promote whatever the player has drawn on the map into a new stamp.</summary>
+    internal static void SaveCurrentDrawing()
+    {
+        try
+        {
+            // 0.6.1: read the drawing as it actually looks on the map (erasing applied, full
+            // detail). The recorder's copy is only the fallback. See MapLineReader.
+            var drawings = MegaCrit.Sts2.Core.Nodes.Screens.Map.NMapScreen.Instance?.Drawings;
+            var strokes = (drawings is null ? null : MapLineReader.TryRead(drawings))
+                          ?? Patches.DrawingRecorder.Snapshot();
+            var stamp = StampLibrary.Add(strokes);
+            if (stamp is null)
+            {
+                Main.Logger.Info("Nothing to save -- draw something on the map first.");
+                return;
+            }
+
+            StampLibrary.Selected = stamp;
+            Main.Logger.Info($"Saved '{stamp.Name}': {stamp.Strokes.Count} stroke(s), " +
+                             $"{stamp.PointCount} point(s) -> {StampLibrary.FilePath}");
+        }
+        catch (Exception ex)
+        {
+            Main.Logger.Error($"Saving a stamp failed: {ex}");
+        }
+    }
+}

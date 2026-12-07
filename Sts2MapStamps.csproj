@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Map Stamp Tool. Spec: docs/16-spec-map-stamps.md
+
+    Zero-dependency. Records the strokes you draw on the map, saves them as reusable stamps, and
+    pastes them back through the game's own local-drawing API - which means co-op sync is free and
+    no custom network messages (and therefore no BaseLib) are needed.
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>Sts2MapStamps</AssemblyName>
+    <RootNamespace>Sts2MapStamps</RootNamespace>
+    <Version>0.6.3</Version>
+    <Sts2VerifiedAgainst>0.111.1</Sts2VerifiedAgainst>
+  </PropertyGroup>
+
+</Project>
