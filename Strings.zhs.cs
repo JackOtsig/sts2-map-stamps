@@ -96,5 +96,17 @@ internal static partial class L
         ["SAVE DRAWING"] = "保存绘画",
         ["Pasting {0}  --  click the map to place it, right-click or Escape to stop."] =
             "正在盖章：{0}——点击地图盖下，右键点击或按ESC停止。",
+
+        // SSMM: settings and Control Panel
+        ["Back up my stamps"] =
+            "备份我的印章",
+        ["Saves a copy of all your stamps and groups in the stamps folder."] =
+            "将所有印章和分组的副本保存到印章文件夹。",
+        ["You have no stamps yet."] =
+            "你还没有印章。",
+        ["Saved as {0}."] =
+            "已保存为{0}。",
+        ["Open the stamps folder"] =
+            "打开印章文件夹",
     };
 }

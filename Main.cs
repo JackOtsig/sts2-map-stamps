@@ -18,7 +18,7 @@ namespace Sts2MapStamps;
 public static class Main
 {
     public const string ModId = "Sts2MapStamps";
-    public const string Version = "0.6.3";
+    public const string Version = "0.7.0";
     public const string VerifiedAgainstGameVersion = "0.111.1";
 
     public static StsLogger Logger { get; } = new(ModId, LogType.Generic);
