@@ -89,6 +89,11 @@ internal static partial class L
         ["CHOOSE WHAT TO PASTE"] = "選擇要蓋的印章",
         ["Loaded: {0}. Groups are set up in the compendium, under Stamps."] =
             "當前選用：{0}。分組可在圖鑑的“印章”中設定。",
+        ["Loaded: {0}. Groups are set up under Mods in the pause menu."] =
+            "當前選用：{0}。分組可在暫停選單的“Mods”中設定。",
+        ["You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
+         "Mods in the pause menu to draw one on a blank pad."] =
+            "你還沒有印章。在地圖上繪畫後點選下方的“儲存繪畫”，或開啟暫停選單中的“Mods”，在空白畫板上畫一個。",
         ["You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
          "Stamps in the compendium to draw one on a blank pad."] =
             "你還沒有印章。在地圖上繪畫後點選下方的“儲存繪畫”，或開啟圖鑑中的“印章”，在空白畫板上畫一個。",
@@ -108,5 +113,40 @@ internal static partial class L
             "已儲存為{0}。",
         ["Open the stamps folder"] =
             "開啟印章資料夾",
+        ["On the map"] = "地圖上",
+        ["Show the stamp buttons"] = "顯示印章按鈕",
+        ["The two stamp buttons next to the map's drawing tools."] = "地圖繪圖工具旁的兩個印章按鈕。",
+        ["Stamp size (%)"] = "印章大小（%）",
+        ["How big stamps are pasted. 100 is the size they were drawn at."] = "蓋下的印章有多大。100為繪製時的大小。",
+        ["Start pasting when I pick a stamp"] = "選擇印章後立即開始蓋章",
+        ["If off, picking a stamp only loads it, and the paste button starts pasting."] =
+            "關閉後，選擇印章只會選用它，點選蓋章按鈕才開始蓋章。",
+        ["Keep pasting until I stop"] = "持續蓋章直到我停止",
+        ["If off, the stamp is put away after one paste."] = "關閉後，蓋一次就會收起印章。",
+        ["Stamp cursor"] = "印章游標",
+        ["The cursor turns into a stamp while you're pasting."] = "蓋章時游標會變成印章。",
+        ["Show the pasting hint"] = "顯示蓋章提示",
+        ["The line at the top of the map that says what you're pasting and how to stop."] =
+            "地圖頂部的提示，說明正在蓋哪個印章以及如何停止。",
+        ["Stamp picker"] = "印章選擇器",
+        ["Preview size"] = "預覽大小",
+        ["Smaller previews fit more stamps in a row."] = "預覽越小，每行顯示的印章越多。",
+        ["Saving a drawing"] = "儲存繪畫",
+        ["Smoothing"] = "平滑",
+        ["How many pixels a saved line may differ from what you drew. " +
+         "0 is the most exact. Higher values make smaller stamps, which are lighter to send in co-op."] =
+            "儲存的線條與你所畫的線條最多可相差多少畫素。0最精確。數值越高，印章資料越小，多人遊戲中傳輸越輕鬆。",
+        ["Groups"] = "分組",
+        ["Groups pasted in random order"] = "隨機順序蓋章的分組",
+        ["The other groups paste their stamps in order."] = "其他分組按順序蓋章。",
+        ["You have no groups yet."] = "你還沒有分組。",
+        ["Draw a new stamp"] = "畫一個新印章",
+        ["Opens a blank pad, so you don't need a map."] = "開啟空白畫板，不需要地圖。",
+        ["My stamps"] = "我的印章",
+        ["Choose which stamp to paste, and rename or delete stamps."] = "選擇要蓋的印章，重新命名或刪除印章。",
+        ["My groups"] = "我的分組",
+        ["Sort stamps into groups that paste as a set."] = "將印章整理成可以整套蓋下的分組。",
+        ["This page needs a mouse. Move the mouse, then open this menu again."] =
+            "此頁面需要滑鼠。請移動滑鼠，然後重新開啟此選單。",
     };
 }

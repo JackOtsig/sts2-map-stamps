@@ -119,14 +119,7 @@ internal static class GroupsTab
         if (members.Count > 0)
             tile.AddChild(Tiles.Preview(members[0], GroupTileSize - 20f, new Vector2(10f, 10f)));
 
-        var caption = Styling.Body($"{group.Name}  ({members.Count})");
-        caption.AnchorTop = 1f;
-        caption.AnchorBottom = 1f;
-        caption.AnchorRight = 1f;
-        caption.OffsetTop = -28f;
-        caption.MouseFilter = Control.MouseFilterEnum.Ignore;
-        if (caption is RichTextLabel rich) rich.ClipContents = true;
-        tile.AddChild(caption);
+        tile.AddChild(Styling.Caption($"{group.Name} ({members.Count})", 28f));
 
         tile.GuiInput += e =>
         {
@@ -158,6 +151,7 @@ internal static class GroupsTab
         plus.AnchorBottom = 1f;
         plus.OffsetBottom = -28f;
         plus.MouseFilter = Control.MouseFilterEnum.Ignore;
+        if (plus is Label label) label.VerticalAlignment = VerticalAlignment.Center;
         tile.AddChild(plus);
 
         tile.GuiInput += e =>
@@ -185,6 +179,7 @@ internal static class GroupsTab
         // the buttons and the tickbox off to the right.
         name.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         name.CustomMinimumSize = new Vector2(240f, 40f);
+        name.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         name.TextSubmitted += text =>
         {
             if (StampLibrary.RenameGroup(group, text))

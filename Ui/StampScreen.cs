@@ -4,7 +4,7 @@ using Sts2Loc;
 namespace Sts2MapStamps.Ui;
 
 /// <summary>
-/// The stamp screen opened from the compendium: a permanent header of three tabs over a swappable
+/// The stamp screen, opened from SSMM's Control Panel, or from the compendium without SSMM: a permanent header of three tabs over a swappable
 /// body. Replaces v0.5's StampBrowser.
 ///
 /// WHY IT IS BUILT FROM STOCK GODOT NODES, not a custom class:
@@ -23,6 +23,10 @@ namespace Sts2MapStamps.Ui;
 internal static class StampScreen
 {
     private const string PanelName = "Sts2StampScreen";
+    private const string LayerName = "Sts2StampLayer";
+
+    /// <summary>Over SSMM's panel (85), which stays open underneath and is what closing goes back to.</summary>
+    private const int LayerAboveMenu = 86;
 
     internal enum Tab { NewStamp, Stamps, Groups }
 
@@ -35,6 +39,38 @@ internal static class StampScreen
         if (existing is not null) { Dismiss(existing); return; }
 
         Open(parent);
+    }
+
+    /// <summary>Open a tab over whatever is on screen, on a layer of its own that goes when it's closed.</summary>
+    internal static void OpenOnTop(Tab tab)
+    {
+        var root = ((SceneTree)Engine.GetMainLoop()).Root;
+        if (root.GetNodeOrNull(LayerName) is { } old) { root.RemoveChild(old); old.QueueFree(); }
+
+        var layer = new CanvasLayer { Name = LayerName, Layer = LayerAboveMenu, ProcessMode = Node.ProcessModeEnum.Always };
+        // Sized by hand: anchors don't size a control right under a CanvasLayer here.
+        var host = new Control { Size = root.GetVisibleRect().Size };
+        layer.AddChild(host);
+        root.AddChild(layer);
+
+        // Escape closes this and nothing under it: a shortcut is asked before the game's and SSMM's keys.
+        var escape = new Button
+        {
+            Shortcut = new Shortcut { Events = [new InputEventKey { Keycode = Key.Escape }] },
+            FocusMode = Control.FocusModeEnum.None,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Modulate = Colors.Transparent,
+        };
+        escape.Pressed += layer.QueueFree;
+        host.AddChild(escape);
+
+        Show(host, tab);
+    }
+
+    private static void Close(Control parent, Control panel)
+    {
+        if (parent.GetParent() is CanvasLayer layer && layer.Name == LayerName) layer.QueueFree();
+        else Dismiss(panel);
     }
 
     private static void Open(Control parent)
@@ -127,7 +163,7 @@ internal static class StampScreen
             default:           body.AddChild(StampsTab.Build(parent)); break;
         }
 
-        column.AddChild(Styling.Button(L.T("CLOSE"), () => Dismiss(panel)));
+        column.AddChild(Styling.Button(L.T("CLOSE"), () => Close(parent, panel)));
 
         return panel;
     }

@@ -153,15 +153,14 @@ internal static class MapLineReader
     }
 
     /// <summary>
-    /// Douglas-Peucker: drops points that sit within <see cref="Tolerance"/> of the line between
-    /// their neighbours. The shape stays put to under a pixel, while straight-ish runs shed most of
-    /// their points, which keeps the paste a partner receives small.
+    /// Douglas-Peucker: drops points that sit within <see cref="ModMenuPage.Smoothing"/> of the line between
+    /// their neighbours. The shape stays put to under a pixel by default, while straight-ish runs shed
+    /// most of their points, which keeps the paste a partner receives small.
     /// </summary>
-    private const float Tolerance = 0.75f;
-
     private static List<Vector2> Simplify(List<Vector2> points)
     {
         if (points.Count <= 2) return points;
+        double tolerance = ModMenuPage.Smoothing;
         var keep = new bool[points.Count];
         keep[0] = keep[^1] = true;
         var stack = new Stack<(int, int)>();
@@ -177,7 +176,7 @@ internal static class MapLineReader
                 float d = points[i].DistanceSquaredTo(closest);
                 if (d > worst) { worst = d; index = i; }
             }
-            if (index < 0 || worst <= Tolerance * Tolerance) continue;
+            if (index < 0 || worst <= tolerance * tolerance) continue;
             keep[index] = true;
             stack.Push((first, index));
             stack.Push((index, last));

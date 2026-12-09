@@ -16,9 +16,10 @@ namespace Sts2MapStamps.Ui;
 internal static class StampSelector
 {
     private const string PanelName = "Sts2StampSelector";
-    private const float TileSize = 128f;
     private const float GroupTileSize = 104f;
-    private const int Columns = 5;
+
+    /// <summary>As many as fit where five of the default 128 px do.</summary>
+    private static int Columns => 5 * 128 / ModMenuPage.PreviewSize;
 
     internal static void Toggle(NMapScreen screen, Control toolbar)
     {
@@ -83,15 +84,17 @@ internal static class StampSelector
         panel.AddChild(column);
 
         column.AddChild(Styling.Heading(L.T("CHOOSE WHAT TO PASTE")));
-        column.AddChild(Styling.Body(L.F(
-            "Loaded: {0}. Groups are set up in the compendium, under Stamps.",
-            StampLibrary.PasteTargetName)));
+        column.AddChild(Styling.Body(ModMenuPage.PagesInMenu
+            ? L.F("Loaded: {0}. Groups are set up under Mods in the pause menu.", StampLibrary.PasteTargetName)
+            : L.F("Loaded: {0}. Groups are set up in the compendium, under Stamps.", StampLibrary.PasteTargetName)));
 
         if (StampLibrary.Count == 0)
         {
-            column.AddChild(Styling.Body(L.T(
-                "You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
-                "Stamps in the compendium to draw one on a blank pad.")));
+            column.AddChild(Styling.Body(ModMenuPage.PagesInMenu
+                ? L.T("You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
+                      "Mods in the pause menu to draw one on a blank pad.")
+                : L.T("You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
+                      "Stamps in the compendium to draw one on a blank pad.")));
         }
 
         // Groups are paste material too, so they are loadable here rather than only from the
@@ -126,8 +129,7 @@ internal static class StampSelector
                     Main.Logger.Info($"Loaded group '{captured.Name}' " +
                                      $"({members.Count} stamp(s), " +
                                      $"{(captured.Randomize ? "random" : "in order")}).");
-                    Dismiss(panel);
-                    PasteMode.Enter(screen, toolbar);
+                    Picked(panel, screen, toolbar);
                 }, captionOverride: $"{captured.Name} ({members.Count})"));
             }
         }
@@ -156,12 +158,11 @@ internal static class StampSelector
                 bool chosen = StampLibrary.SelectedGroup is null &&
                               ReferenceEquals(StampLibrary.Selected, captured);
 
-                grid.AddChild(Tiles.StampTile(captured, TileSize, chosen, () =>
+                grid.AddChild(Tiles.StampTile(captured, ModMenuPage.PreviewSize, chosen, () =>
                 {
                     StampLibrary.Selected = captured;
                     Main.Logger.Info($"Selected '{captured.Name}'.");
-                    Dismiss(panel);
-                    PasteMode.Enter(screen, toolbar);   // selecting arms the paster, per the design
+                    Picked(panel, screen, toolbar);
                 }));
             }
         }
@@ -180,6 +181,13 @@ internal static class StampSelector
         buttons.AddChild(Styling.Button(L.T("CLOSE"), () => Dismiss(panel)));
 
         return panel;
+    }
+
+    /// <summary>Picking arms the paster, unless that's turned off. One already armed is armed again, for its hint.</summary>
+    private static void Picked(Control panel, NMapScreen screen, Control toolbar)
+    {
+        Dismiss(panel);
+        if (ModMenuPage.PasteOnPick || PasteMode.Active) PasteMode.Enter(screen, toolbar);
     }
 
     /// <summary>Promote whatever the player has drawn on the map into a new stamp.</summary>

@@ -54,6 +54,8 @@ internal static class MapToolbarButtons
     {
         try
         {
+            if (!ModMenuPage.ShowButtons) return;
+
             // A fresh map screen each run, so look inside this instance rather than a cached node.
             if (__instance.FindChild(SelectButtonName, recursive: true, owned: false) != null) return;
 

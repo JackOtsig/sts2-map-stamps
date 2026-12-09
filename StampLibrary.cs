@@ -189,15 +189,15 @@ public static class StampLibrary
         return stamp;
     }
 
-    /// <summary>Rehydrate a stamp's strokes as points offset to <paramref name="anchor"/>.</summary>
-    public static List<List<Vector2>> StrokesAt(Stamp stamp, Vector2 anchor)
+    /// <summary>Rehydrate a stamp's strokes as points scaled, then offset to <paramref name="anchor"/>.</summary>
+    public static List<List<Vector2>> StrokesAt(Stamp stamp, Vector2 anchor, float scale = 1f)
     {
         var result = new List<List<Vector2>>(stamp.Strokes.Count);
         foreach (var flat in stamp.Strokes)
         {
             var points = new List<Vector2>(flat.Count / 2);
             for (int i = 0; i + 1 < flat.Count; i += 2)
-                points.Add(new Vector2(flat[i], flat[i + 1]) + anchor);
+                points.Add(new Vector2(flat[i], flat[i + 1]) * scale + anchor);
             result.Add(points);
         }
         return result;

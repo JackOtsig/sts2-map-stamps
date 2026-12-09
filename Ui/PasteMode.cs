@@ -1,5 +1,7 @@
 using Godot;
+using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using Sts2MapStamps.Patches;
 using Sts2Loc;
@@ -28,6 +30,7 @@ internal static class PasteMode
 
     private static Control? _overlay;
     private static Control? _button;
+    private static bool _pasted;         // since it was armed
 
     internal static bool Active => _overlay is not null && GodotObject.IsInstanceValid(_overlay);
 
@@ -71,6 +74,8 @@ internal static class PasteMode
         overlay.Ready += () => BuildPanels(overlay, screen, toolbar);
         screen.AddChild(overlay);                            // last child == on top
         _overlay = overlay;
+        _pasted = false;
+        BindEscape(overlay, true);
 
         SetButtonArmed(true);
         ApplyCursor(true);
@@ -82,12 +87,29 @@ internal static class PasteMode
     {
         if (_overlay is not null && GodotObject.IsInstanceValid(_overlay))
         {
+            BindEscape(_overlay, false);
             _overlay.GetParent()?.RemoveChild(_overlay);
             _overlay.QueueFree();
         }
         _overlay = null;
         SetButtonArmed(false);
         ApplyCursor(false);
+    }
+
+    /// <summary>
+    /// Escape stops pasting. Through the game's own hotkeys, where the newest screen gets the key: without
+    /// this it closes the map, and with the pause menu open over the map it's still the pause menu's.
+    /// </summary>
+    private static void BindEscape(Control overlay, bool on)
+    {
+        if (NHotkeyManager.Instance is not { } hotkeys) return;
+#if STS2_BETA
+        if (on) hotkeys.PushHotkeyPressedBinding(MegaInput.pauseAndBack, overlay, Exit);
+        else hotkeys.RemoveHotkeyPressedBinding(MegaInput.pauseAndBack, overlay, Exit);
+#else
+        if (on) hotkeys.PushHotkeyPressedBinding(MegaInput.pauseAndBack, Exit);
+        else hotkeys.RemoveHotkeyPressedBinding(MegaInput.pauseAndBack, Exit);
+#endif
     }
 
     /// <summary>
@@ -112,6 +134,7 @@ internal static class PasteMode
             if (cursors is null) return;
 
             if (!armed) { cursors.StopOverridingCursor(); return; }
+            if (!ModMenuPage.StampCursor) return;
 
             var lifted = Icons.Cursor;
             var pressed = Icons.CursorTilted;
@@ -163,7 +186,7 @@ internal static class PasteMode
                 overlay.AddChild(panel);
             }
 
-            overlay.AddChild(BuildHint());
+            if (ModMenuPage.ShowHint) overlay.AddChild(BuildHint());
         }
         catch (Exception ex)
         {
@@ -213,7 +236,7 @@ internal static class PasteMode
         var holder = new Control
         {
             AnchorLeft = 0.5f, AnchorRight = 0.5f,
-            OffsetLeft = -430f, OffsetRight = 430f, OffsetTop = 22f, OffsetBottom = 76f,
+            OffsetLeft = -430f, OffsetRight = 430f, OffsetTop = 92f, OffsetBottom = 140f,      // under the top bar
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
 
@@ -243,13 +266,16 @@ internal static class PasteMode
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click:
                 PasteAt(screen, click.GlobalPosition);
+                _pasted = true;
                 break;
 
-            case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }:
+            // On letting go, so the map never sees half of the click that pasted.
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false }
+                when _pasted && !ModMenuPage.KeepPasting:
                 Exit();
                 break;
 
-            case InputEventKey { Pressed: true, Keycode: Key.Escape }:
+            case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }:
                 Exit();
                 break;
         }
@@ -273,14 +299,15 @@ internal static class PasteMode
             Vector2 anchor = drawings.GetGlobalTransform().AffineInverse() * globalPosition;
 
             // Centre the stamp on the cursor; anchoring its top-left corner there felt offset.
-            anchor -= StampLibrary.SizeOf(stamp) * 0.5f;
+            float scale = ModMenuPage.StampSize / 100f;
+            anchor -= StampLibrary.SizeOf(stamp) * scale * 0.5f;
 
             // Pasting drives the very API the recorder listens to, so mute it for the duration or
             // every pasted stroke is re-recorded as fresh player input.
             DrawingRecorder.Suppressed = true;
             try
             {
-                foreach (var stroke in StampLibrary.StrokesAt(stamp, anchor))
+                foreach (var stroke in StampLibrary.StrokesAt(stamp, anchor, scale))
                 {
                     if (stroke.Count < 2) continue;
                     drawings.BeginLineLocal(stroke[0], DrawingMode.Drawing);

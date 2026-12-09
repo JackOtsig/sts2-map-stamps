@@ -82,15 +82,7 @@ internal static class Tiles
 
         tile.AddChild(Preview(stamp, size - 20f, new Vector2(10f, 10f)));
 
-        // Native font, and it must ignore the mouse or it eats the tile's clicks.
-        var caption = Styling.Body(captionOverride ?? stamp.Name);
-        caption.AnchorTop = 1f;
-        caption.AnchorBottom = 1f;
-        caption.AnchorRight = 1f;
-        caption.OffsetTop = -CaptionHeight;
-        caption.MouseFilter = Control.MouseFilterEnum.Ignore;
-        if (caption is RichTextLabel rich) rich.ClipContents = true;
-        tile.AddChild(caption);
+        tile.AddChild(Styling.Caption(captionOverride ?? stamp.Name, CaptionHeight));
 
         tile.MouseEntered += () =>
         {

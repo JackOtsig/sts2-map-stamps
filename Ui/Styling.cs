@@ -174,17 +174,50 @@ internal static class Styling
         copy.UniqueNameInOwner = false;
         copy.Visible = true;
         copy.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        ForgetPlace(copy);
+        copy.AutoSizeEnabled = false;
+        copy.AddThemeFontSizeOverride("font_size", 28);
         copy.Ready += () => SetAutoSize(copy, text);
         return copy;
     }
 
+    /// <summary>
+    /// A copied label keeps where it was in the popup, which squeezed tile captions to one letter a line, and
+    /// fits its font to a box that has no height yet in our containers, which made headings tiny. So its
+    /// place is cleared, and Heading and Body set a font size of their own.
+    /// </summary>
+    private static void ForgetPlace(Control copy)
+    {
+        copy.AnchorLeft = copy.AnchorTop = copy.AnchorRight = copy.AnchorBottom = 0f;
+        copy.OffsetLeft = copy.OffsetTop = copy.OffsetRight = copy.OffsetBottom = 0f;
+    }
+
+    /// <summary>One line of text along the bottom of a tile, cut off where the tile ends.</summary>
+    internal static Control Caption(string text, float height)
+    {
+        var caption = Body(text, 17);
+        if (caption is RichTextLabel rich)
+        {
+            rich.FitContent = false;
+            rich.ScrollActive = false;
+            rich.AutowrapMode = TextServer.AutowrapMode.Off;
+        }
+        caption.ClipContents = true;
+        caption.AnchorTop = 1f;
+        caption.AnchorBottom = 1f;
+        caption.AnchorRight = 1f;
+        caption.OffsetTop = -height;
+        caption.MouseFilter = Control.MouseFilterEnum.Ignore;       // or it eats the tile's clicks
+        return caption;
+    }
+
     /// <summary>Body text in the game's own body font.</summary>
-    internal static Control Body(string text)
+    internal static Control Body(string text, int fontSize = 22)
     {
         EnsureTemplates();
 
         if (!Valid(_bodyTemplate))
-            return Plain(text, 16);
+            return Plain(text, Math.Min(fontSize, 16));
 
         var copy = (MegaRichTextLabel)_bodyTemplate!.Duplicate();
         copy.UniqueNameInOwner = false;
@@ -194,6 +227,9 @@ internal static class Styling
         // A RichTextLabel collapses to zero height inside a container unless it is told to size
         // itself to its text. This is the same trap that made the Room Filter headings invisible.
         copy.FitContent = true;
+        ForgetPlace(copy);
+        copy.AutoSizeEnabled = false;
+        copy.AddThemeFontSizeOverride("normal_font_size", fontSize);
 
         copy.Ready += () => SetAutoSize(copy, text);
         return copy;
@@ -385,6 +421,8 @@ internal static class Styling
             // Modifier stays null on purpose: _Ready() guards on `if (Modifier != null)`.
             var box = scene.Instantiate<NRunModifierTickbox>(PackedScene.GenEditState.Disabled);
             box.CustomMinimumSize = new Vector2(box.CustomMinimumSize.X, 46f);
+            // Without room to grow, the label is 1 px wide and hundreds high.
+            box.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             box.TooltipText = tooltip ?? label;
 
             box.Ready += () =>

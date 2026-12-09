@@ -7,7 +7,8 @@ using Sts2Loc;
 namespace Sts2MapStamps.Patches;
 
 /// <summary>
-/// Adds a "Stamps" entry to the compendium, opening the stamp browser.
+/// Adds a "Stamps" entry to the compendium, opening the stamp browser. Only without SSMM, which has
+/// the stamp pages in its Control Panel (see ModMenuPage).
 ///
 /// Anchor, from NCompendiumSubmenu._Ready():
 ///     _cardLibraryButton = GetNode&lt;NShortSubmenuButton&gt;("%CardLibraryButton");
@@ -42,6 +43,7 @@ internal static class CompendiumButton
     {
         try
         {
+            if (ModMenuPage.PagesInMenu) return;
             if (__instance.GetNodeOrNull(ButtonName) != null) return;
 
             // This one button DOES have to clone a compendium button: it sits in the compendium's
