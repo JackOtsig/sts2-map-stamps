@@ -11,8 +11,12 @@
   <PropertyGroup>
     <AssemblyName>Sts2MapStamps</AssemblyName>
     <RootNamespace>Sts2MapStamps</RootNamespace>
-    <Version>0.8.1</Version>
+    <Version>0.8.2</Version>
     <Sts2VerifiedAgainst>0.111.1</Sts2VerifiedAgainst>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Icons and cursor drawn by tools/make-stamp-icons.py, loaded by Ui/Icons.cs. -->
+    <EmbeddedResource Include="Art\*.png" LogicalName="Sts2MapStamps.Art.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

@@ -96,7 +96,7 @@ internal static class CompendiumButton
             // it our own glyph, which keeps the background and stops it wearing a borrowed icon.
             if (button.GetNodeOrNull<TextureRect>("Icon") is { } icon)
             {
-                if (Ui.Icons.Paste is { } glyph)
+                if (Ui.Icons.Compendium is { } glyph)
                 {
                     icon.Texture = glyph;
                     icon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;

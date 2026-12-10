@@ -1,139 +1,76 @@
+using System.Reflection;
 using Godot;
 
 namespace Sts2MapStamps.Ui;
 
 /// <summary>
-/// Icons and cursors drawn in code, because we have no art and no way to add assets to the game's
-/// .pck.
+/// Map Stamps' icons and cursor, drawn in the game's own styles by tools/make-stamp-icons.py and embedded in this DLL
+/// (Art/*.png), since a mod can't add to the game's .pck.
 ///
-/// v0.3.0 cloned %DrawButton and left its icon in place, so every stamp button wore the pencil.
-/// Painting a white glyph into an Image gives each button its own
-/// shape while still being tinted by the button's own modulate, so it darkens and highlights along
-/// with the stock buttons.
-///
-/// The same glyph doubles as the paste-mode cursor. The game's own drawing tools do exactly this --
-/// NMapDrawings.UpdateLocalCursor swaps in cursor_quill / cursor_eraser (plus a "tilted" variant
-/// for mouse-down) whenever a drawing mode is active -- so a stamp cursor is the established
-/// pattern here, not an invention. Stock hotspots sit at the business end of the tool
-/// (drawingCursorHotspot = (2, 56), erasingCursorHotspot = (24, 58)), hence
-/// <see cref="CursorHotspot"/> at the stamp's pressing face.
+/// - The toolbar buttons get white line art like the map's quill, eraser and broom (drawing_quill.png), and the paste
+///   button a glow version for while it's armed, as the draw button does (drawing_quill_glow.png).
+/// - The paste-mode cursor is a coloured stamp like cursor_quill and cursor_eraser. The game's own drawing tools swap
+///   their cursor the same way (NMapDrawings.UpdateLocalCursor), with a second image while a mouse button is held,
+///   and keep the hotspot at the business end of the tool: here, the stamp's pressing face.
 /// </summary>
 internal static class Icons
 {
-    private const int ButtonSize = 48;
-    private const int CursorSize = 64;
-
-    /// <summary>Where the stamp actually presses: bottom centre, matching the stock convention.</summary>
+    /// <summary>Where the stamp presses: the middle of its face, near the bottom.</summary>
     internal static readonly Vector2 CursorHotspot = new(32f, 58f);
 
-    private static ImageTexture? _select;
-    private static ImageTexture? _paste;
-    private static Image? _cursor;
-    private static Image? _cursorTilted;
+    private static readonly Dictionary<string, Image?> _images = new();
+    private static readonly Dictionary<string, ImageTexture?> _textures = new();
 
-    /// <summary>A 3x3 grid: "pick a stamp from a list".</summary>
-    internal static ImageTexture? Select => Texture(ref _select, ButtonSize, PaintGrid);
+    /// <summary>A stamped heart in the game's corner brackets: "choose a stamp".</summary>
+    internal static ImageTexture? Select => Texture("select");
 
-    /// <summary>A rubber stamp seen side-on: handle, body, plate.</summary>
-    internal static ImageTexture? Paste => Texture(ref _paste, ButtonSize, i => PaintStamp(i, 0));
+    /// <summary>A rubber stamp and its print.</summary>
+    internal static ImageTexture? Paste => Texture("paste");
 
-    /// <summary>Paste-mode cursor, lifted.</summary>
-    internal static Image? Cursor => Picture(ref _cursor, CursorSize, i => PaintCursorStamp(i, 0));
+    /// <summary>The same with the draw button's glow, while paste mode is on.</summary>
+    internal static ImageTexture? PasteGlow => Texture("paste_glow");
 
-    /// <summary>
-    /// Paste-mode cursor, pressed. The game shows a "tilted" cursor while a mouse button is held,
-    /// so this is the stamp pushed down against the page.
-    /// </summary>
-    internal static Image? CursorTilted =>
-        Picture(ref _cursorTilted, CursorSize, i => PaintCursorStamp(i, 6));
-
-    private static ImageTexture? Texture(ref ImageTexture? slot, int size, Action<Image> paint)
-    {
-        if (slot is not null && GodotObject.IsInstanceValid(slot)) return slot;
-
-        var image = Build(size, paint);
-        if (image is null) return null;
-
-        try { slot = ImageTexture.CreateFromImage(image); }
-        catch (Exception ex) { Main.Logger.Warn($"Could not build an icon texture: {ex.Message}"); }
-        return slot;
-    }
+    /// <summary>The coloured stamp, for the Compendium's Stamps button.</summary>
+    internal static ImageTexture? Compendium => Texture("compendium");
 
     /// <summary>
-    /// Cursor images are cached deliberately: NCursorManager.UpdateCursor compares the incoming
-    /// Image by reference against _lastSetCursor, so handing it the same instance every time stops
-    /// it re-uploading the cursor on every mouse press.
+    /// Paste-mode cursor, lifted. Images are cached on purpose: NCursorManager.UpdateCursor compares the image it's
+    /// given with the last one by reference, so the same instance stops it re-uploading the cursor on every press.
     /// </summary>
-    private static Image? Picture(ref Image? slot, int size, Action<Image> paint)
-    {
-        if (slot is not null && GodotObject.IsInstanceValid(slot)) return slot;
-        slot = Build(size, paint);
-        return slot;
-    }
+    internal static Image? Cursor => Picture("cursor");
 
-    private static Image? Build(int size, Action<Image> paint)
+    /// <summary>Paste-mode cursor while a mouse button is held: the stamp pressed onto the page.</summary>
+    internal static Image? CursorTilted => Picture("cursor_pressed");
+
+    private static Image? Picture(string name)
     {
+        if (_images.TryGetValue(name, out var hit) && (hit is null || GodotObject.IsInstanceValid(hit))) return hit;
+        Image? image = null;
         try
         {
-            var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
-            image.Fill(new Color(1f, 1f, 1f, 0f));
-            paint(image);
-            return image;
+            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"Sts2MapStamps.Art.{name}.png");
+            if (stream is null) Main.Logger.Warn($"Icon '{name}' is missing from the DLL.");
+            else
+            {
+                using var bytes = new MemoryStream();
+                stream.CopyTo(bytes);
+                image = new Image();
+                if (image.LoadPngFromBuffer(bytes.ToArray()) != Error.Ok) image = null;
+            }
         }
-        catch (Exception ex)
-        {
-            // No icon is survivable; a crash here is not.
-            Main.Logger.Warn($"Could not build a stamp image: {ex.Message}");
-            return null;
-        }
+        catch (Exception ex) { Main.Logger.Warn($"Could not load icon '{name}': {ex.Message}"); image = null; }
+        return _images[name] = image;
     }
 
-    private static void PaintGrid(Image image)
+    private static ImageTexture? Texture(string name)
     {
-        // 3 cells of 12px with 6px gutters == 48px exactly.
-        for (int row = 0; row < 3; row++)
-        for (int col = 0; col < 3; col++)
-            Box(image, col * 18, row * 18, 12, 12);
+        if (_textures.TryGetValue(name, out var hit) && (hit is null || GodotObject.IsInstanceValid(hit))) return hit;
+        ImageTexture? texture = null;
+        try { if (Picture(name) is { } image) texture = ImageTexture.CreateFromImage(image); }
+        catch (Exception ex) { Main.Logger.Warn($"Could not build icon '{name}': {ex.Message}"); }
+        return _textures[name] = texture;
     }
 
-    private static void PaintStamp(Image image, int drop)
-    {
-        Box(image, 19, 4 + drop, 10, 16);      // handle
-        Box(image, 8, 20 + drop, 32, 10);      // plate
-        Box(image, 13, 32 + drop, 22, 6);      // body
-        Box(image, 6, 40, 36, 5);              // the page line stays put
-    }
-
-    /// <summary>
-    /// The 64px cursor glyph. Outlined, because unlike a button icon this is drawn over whatever
-    /// the map happens to look like underneath.
-    /// </summary>
-    private static void PaintCursorStamp(Image image, int drop)
-    {
-        // Handle, body and plate drop together when pressed; the page line does not.
-        Outlined(image, 26, 8 + drop, 12, 22);     // handle
-        Outlined(image, 18, 30 + drop, 28, 10);    // body
-        Outlined(image, 10, 40 + drop, 44, 8);     // plate
-        Outlined(image, 6, 54, 52, 4);             // page line
-    }
-
-    private static void Outlined(Image image, int x, int y, int width, int height)
-    {
-        Box(image, x - 2, y - 2, width + 4, height + 4, new Color(0f, 0f, 0f, 0.95f));
-        Box(image, x, y, width, height, Colors.White);
-    }
-
-    private static void Box(Image image, int x0, int y0, int width, int height, Color? color = null)
-    {
-        var fill = color ?? Colors.White;
-        int size = image.GetWidth();
-
-        for (int x = Math.Max(x0, 0); x < x0 + width && x < size; x++)
-        for (int y = Math.Max(y0, 0); y < y0 + height && y < size; y++)
-            image.SetPixel(x, y, fill);
-    }
-
-    /// <summary>Swap a cloned button's icon. Handles both TextureRect and Sprite2D children.</summary>
     internal static void Apply(Node button, Texture2D? texture)
     {
         if (texture is null) return;

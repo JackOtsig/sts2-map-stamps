@@ -156,8 +156,10 @@ internal static class PasteMode
     private static void SetButtonArmed(bool armed)
     {
         if (_button is null || !GodotObject.IsInstanceValid(_button)) return;
-        // Reads the way an armed tool should: brighter and slightly warm.
-        _button.Modulate = armed ? new Color(1.35f, 1.15f, 0.65f) : Colors.White;
+        // Like the game's draw button while drawing: the glowing icon in the tool's blue. SetIsDrawing gives the
+        // button its active colour (and keeps it through hover), then our icon goes back over the quill it sets.
+        if (_button is NMapDrawButton draw) draw.SetIsDrawing(armed);
+        Icons.Apply(_button, armed ? Icons.PasteGlow : Icons.Paste);
     }
 
     private static void BuildPanels(Control overlay, NMapScreen screen, Control toolbar)
