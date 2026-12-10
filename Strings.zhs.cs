@@ -8,17 +8,16 @@ internal static partial class L
     private static readonly Dictionary<string, string> Zhs = new()
     {
         // ---- compendium entry and map toolbar
-        ["STAMPS"] = "印章",
+        ["Stamps"] = "印章",
         ["Browse, rename, group and delete your map stamps"] = "浏览、重命名、分组和删除你的地图印章",
         ["Choose which stamp to paste"] = "选择要盖的印章",
         ["Paste the selected stamp -- then click anywhere on the map"] = "盖下所选印章——随后点击地图上的任意位置",
 
         // ---- stamp screen tabs and shared buttons
-        ["NEW STAMP"] = "新建印章",
-        ["GROUPS"] = "分组",
-        ["CLOSE"] = "关闭",
-        ["USE"] = "使用",
-        ["DELETE"] = "删除",
+        ["New Stamp"] = "新建印章",
+        ["Close"] = "关闭",
+        ["Use"] = "使用",
+        ["Delete"] = "删除",
         ["Loaded"] = "已选用",
         ["name"] = "名称",
 
@@ -34,13 +33,13 @@ internal static partial class L
 
         // ---- STAMPS tab
         ["{0} stamp. Loaded for pasting: {1}. " +
-         "Rename a stamp by typing and pressing Enter. Use the GROUPS tab to file stamps."] =
+         "Rename a stamp by typing and pressing Enter. Use the Groups tab to file stamps."] =
             "共{0}个印章。当前选用：{1}。输入新名称并按回车即可重命名印章。在“分组”标签页中整理印章。",
         ["{0} stamps. Loaded for pasting: {1}. " +
-         "Rename a stamp by typing and pressing Enter. Use the GROUPS tab to file stamps."] =
+         "Rename a stamp by typing and pressing Enter. Use the Groups tab to file stamps."] =
             "共{0}个印章。当前选用：{1}。输入新名称并按回车即可重命名印章。在“分组”标签页中整理印章。",
-        ["No stamps yet. Use the NEW STAMP tab to draw one, or draw " +
-         "on the map and press SAVE DRAWING in the stamp selector."] =
+        ["No stamps yet. Use the New Stamp tab to draw one, or draw " +
+         "on the map and press Save Drawing in the stamp selector."] =
             "还没有印章。可以在“新建印章”标签页中画一个，或在地图上绘画后，在印章选择器中点击“保存绘画”。",
         ["Groups: {0}"] = "分组：{0}",
         [", "] = "、",
@@ -54,10 +53,10 @@ internal static partial class L
 
         // ---- NEW STAMP tab (drawing pad)
         ["Hold the left mouse button inside the box to draw. Each drag is one stroke. " +
-         "SAVE STAMP adds it to your library."] =
+         "Save Stamp adds it to your library."] =
             "在框内按住鼠标左键绘画，每次拖动为一笔。点击“保存印章”将其加入你的印章库。",
-        ["SAVE STAMP"] = "保存印章",
-        ["CLEAR"] = "清除",
+        ["Save Stamp"] = "保存印章",
+        ["Clear"] = "清除",
 
         // ---- GROUPS tab
         ["No groups yet. Press + above to make one, then click stamps below to add them. " +
@@ -69,8 +68,8 @@ internal static partial class L
         ["{0} - {1} stamp, in order"] = "{0}：{1}个印章，按顺序",
         ["{0} - {1} stamps, in order"] = "{0}：{1}个印章，按顺序",
         ["group name"] = "分组名称",
-        ["USE GROUP"] = "使用分组",
-        ["DELETE GROUP"] = "删除分组",
+        ["Use Group"] = "使用分组",
+        ["Delete Group"] = "删除分组",
         ["Randomize order"] = "随机顺序",
         ["On: each paste puts down a random stamp from this group. " +
          "Off: pastes cycle through the group in order, then loop back to the first."] =
@@ -86,19 +85,19 @@ internal static partial class L
             "点击印章，将其加入“{0}”或从中移除。已选中{1}个，共{2}个。",
 
         // ---- map: stamp selector and paste mode
-        ["CHOOSE WHAT TO PASTE"] = "选择要盖的印章",
+        ["Choose What to Paste"] = "选择要盖的印章",
         ["Loaded: {0}. Groups are set up in the compendium, under Stamps."] =
             "当前选用：{0}。分组可在百科大全的“印章”中设置。",
         ["Loaded: {0}. Groups are set up under Mods in the pause menu."] =
             "当前选用：{0}。分组可在暂停菜单的“Mods”中设置。",
-        ["You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
+        ["You have no stamps yet. Draw on the map and press Save Drawing below, or open " +
          "Mods in the pause menu to draw one on a blank pad."] =
             "你还没有印章。在地图上绘画后点击下方的“保存绘画”，或打开暂停菜单中的“Mods”，在空白画板上画一个。",
-        ["You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
+        ["You have no stamps yet. Draw on the map and press Save Drawing below, or open " +
          "Stamps in the compendium to draw one on a blank pad."] =
             "你还没有印章。在地图上绘画后点击下方的“保存绘画”，或打开百科大全中的“印章”，在空白画板上画一个。",
         ["Groups:"] = "分组：",
-        ["SAVE DRAWING"] = "保存绘画",
+        ["Save Drawing"] = "保存绘画",
         ["Pasting {0}  --  click the map to place it, right-click or Escape to stop."] =
             "正在盖章：{0}——点击地图盖下，右键点击或按ESC停止。",
 

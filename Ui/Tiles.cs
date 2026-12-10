@@ -1,5 +1,6 @@
 using Godot;
 using Sts2Loc;
+using SharedUi = Sts2Ui.Ui;
 
 namespace Sts2MapStamps.Ui;
 
@@ -48,7 +49,7 @@ internal static class Tiles
     }
 
     /// <summary>
-    /// A clickable thumbnail with the game's panel art behind it and a caption underneath.
+    /// A clickable thumbnail on a panel, with a caption underneath.
     /// Used for the selector grid and for picking group members.
     /// </summary>
     /// <param name="selected">Draws the gold "chosen" tint.</param>
@@ -70,7 +71,7 @@ internal static class Tiles
         background.OffsetBottom = -CaptionHeight;
         tile.AddChild(background);
 
-        // The selection tint sits over the panel art, so it reads on both chrome paths.
+        // The selection tint sits over the panel, so it reads in every style.
         var tint = new ColorRect
         {
             Color = SelectionColor(selected),
@@ -102,6 +103,6 @@ internal static class Tiles
         return tile;
     }
 
-    private static Color SelectionColor(bool selected) =>
-        selected ? new Color(0.88f, 0.74f, 0.33f, 0.34f) : new Color(1f, 1f, 1f, 0f);
+    internal static Color SelectionColor(bool selected) =>
+        selected ? new Color(SharedUi.Gold, 0.34f) : new Color(1f, 1f, 1f, 0f);
 }

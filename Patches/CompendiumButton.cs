@@ -110,7 +110,7 @@ internal static class CompendiumButton
             }
 
             parent.AddChild(button);
-            Ui.Styling.SetText(button, L.T("STAMPS"));
+            Ui.Styling.SetText(button, L.T("Stamps"));
 
             if (button is NButton clickable)
             {

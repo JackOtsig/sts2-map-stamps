@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using Sts2MapStamps.Patches;
 using Sts2Loc;
+using SharedUi = Sts2Ui.Ui;
 
 namespace Sts2MapStamps.Ui;
 
@@ -27,6 +28,7 @@ namespace Sts2MapStamps.Ui;
 internal static class PasteMode
 {
     private const string OverlayName = "Sts2StampPasteOverlay";
+    private const string HintName = "Sts2StampPasteHint";
 
     private static Control? _overlay;
     private static Control? _button;
@@ -228,36 +230,26 @@ internal static class PasteMode
     }
 
     /// <summary>
-    /// The armed-mode caption. Native font like the menus, but it sits over the map rather than
-    /// over a panel, so it gets its own dark backing to stay readable against the artwork.
+    /// The armed-mode caption: a small framed banner under the top bar, in the shared style. None of it
+    /// takes clicks, so a click on it still pastes.
     /// </summary>
     private static Control BuildHint()
     {
-        var holder = new Control
-        {
-            AnchorLeft = 0.5f, AnchorRight = 0.5f,
-            OffsetLeft = -430f, OffsetRight = 430f, OffsetTop = 92f, OffsetBottom = 140f,      // under the top bar
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
+        var place = new CenterContainer { Name = HintName, Theme = SharedUi.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        place.SetAnchorsPreset(Control.LayoutPreset.TopWide);
+        place.OffsetTop = 92f;
 
-        holder.AddChild(new ColorRect
-        {
-            Color = new Color(0f, 0f, 0f, 0.62f),
-            AnchorRight = 1f, AnchorBottom = 1f,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        });
+        var banner = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        place.AddChild(banner);
 
         var caption = Styling.Body(L.F(
             "Pasting {0}  --  click the map to place it, right-click or Escape to stop.",
             StampLibrary.PasteTargetName));
-        caption.AnchorRight = 1f;
-        caption.AnchorBottom = 1f;
-        caption.OffsetLeft = 16f;
-        caption.OffsetTop = 8f;
+        caption.AutowrapMode = TextServer.AutowrapMode.Off;     // one line, sized to the text
         caption.MouseFilter = Control.MouseFilterEnum.Ignore;
-        holder.AddChild(caption);
+        banner.AddChild(caption);
 
-        return holder;
+        return place;
     }
 
     private static void OnInput(InputEvent e, NMapScreen screen)

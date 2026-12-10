@@ -1,5 +1,6 @@
 using Godot;
 using Sts2Loc;
+using Sts2Ui;
 
 namespace Sts2MapStamps.Ui;
 
@@ -8,8 +9,8 @@ namespace Sts2MapStamps.Ui;
 /// it belongs to, and per-row actions.
 ///
 /// Changes from v0.5:
-///   * Each row sits on the game's panel art instead of floating in the dark, and the name field is
-///     a styled text box rather than a bare Godot LineEdit.
+///   * Each row sits on a panel instead of floating in the dark, and the name field takes the shared
+///     style's text-box look.
 ///   * The group text box is GONE. Group membership is set on the GROUPS tab; here the groups are
 ///     only reported, because a stamp can now be in several of them and one text field cannot
 ///     express that.
@@ -30,10 +31,10 @@ internal static class StampsTab
 
         root.AddChild(Styling.Body(StampLibrary.Count == 1
             ? L.F("{0} stamp. Loaded for pasting: {1}. " +
-                  "Rename a stamp by typing and pressing Enter. Use the GROUPS tab to file stamps.",
+                  "Rename a stamp by typing and pressing Enter. Use the Groups tab to file stamps.",
                   StampLibrary.Count, StampLibrary.PasteTargetName)
             : L.F("{0} stamps. Loaded for pasting: {1}. " +
-                  "Rename a stamp by typing and pressing Enter. Use the GROUPS tab to file stamps.",
+                  "Rename a stamp by typing and pressing Enter. Use the Groups tab to file stamps.",
                   StampLibrary.Count, StampLibrary.PasteTargetName)));
 
         var scroll = new ScrollContainer
@@ -48,8 +49,8 @@ internal static class StampsTab
 
         if (StampLibrary.Count == 0)
         {
-            list.AddChild(Styling.Body(L.T("No stamps yet. Use the NEW STAMP tab to draw one, or draw " +
-                                           "on the map and press SAVE DRAWING in the stamp selector.")));
+            list.AddChild(Styling.Body(L.T("No stamps yet. Use the New Stamp tab to draw one, or draw " +
+                                           "on the map and press Save Drawing in the stamp selector.")));
             return root;
         }
 
@@ -99,7 +100,9 @@ internal static class StampsTab
         string strokes = strokeCount == 1 ? L.F("{0} stroke", strokeCount) : L.F("{0} strokes", strokeCount);
         string points = pointCount == 1 ? L.F("{0} point", pointCount) : L.F("{0} points", pointCount);
 
-        fields.AddChild(Styling.Body(L.F("{0}   |   {1}, {2}", groups, strokes, points)));
+        var details = Styling.Body(L.F("{0}   |   {1}, {2}", groups, strokes, points));
+        details.HorizontalAlignment = HorizontalAlignment.Left;      // under the name, not centred
+        fields.AddChild(details);
 
         bool loaded = StampLibrary.SelectedGroup is null &&
                       ReferenceEquals(StampLibrary.Selected, stamp);
@@ -111,15 +114,15 @@ internal static class StampsTab
         }
         else
         {
-            layout.AddChild(Styling.Button(L.T("USE"), () =>
+            layout.AddChild(Styling.Button(L.T("Use"), () =>
             {
                 StampLibrary.Selected = stamp;
                 Main.Logger.Info($"Loaded '{stamp.Name}' for pasting.");
                 StampScreen.Rebuild(parent);
-            }, primary: true));
+            }, Kind.Primary));
         }
 
-        layout.AddChild(Styling.Button(L.T("DELETE"), () =>
+        layout.AddChild(Styling.Button(L.T("Delete"), () =>
         {
             StampLibrary.Delete(stamp);
             Main.Logger.Info($"Deleted '{stamp.Name}'. {StampLibrary.Count} stamp(s) left.");

@@ -1,6 +1,8 @@
 using Godot;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using Sts2Loc;
+using Sts2Ui;
+using SharedUi = Sts2Ui.Ui;
 
 namespace Sts2MapStamps.Ui;
 
@@ -62,6 +64,7 @@ internal static class StampSelector
             AnchorRight = 1f,
             AnchorBottom = 1f,
             MouseFilter = Control.MouseFilterEnum.Stop,     // click-off to dismiss
+            Theme = SharedUi.Theme,
         };
         panel.GuiInput += e =>
         {
@@ -70,20 +73,24 @@ internal static class StampSelector
 
         panel.AddChild(new ColorRect
         {
-            Color = new Color(0f, 0f, 0f, 0.74f),
+            Color = SharedUi.Backdrop,
             AnchorRight = 1f, AnchorBottom = 1f,
             MouseFilter = Control.MouseFilterEnum.Ignore,
         });
 
-        var column = new VBoxContainer
+        // The frame takes clicks, so only a click outside it dismisses. Wider than the 800 px column, by its margins.
+        var frame = new PanelContainer
         {
             AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 0.1f, AnchorBottom = 0.9f,
-            OffsetLeft = -400f, OffsetRight = 400f,
-            MouseFilter = Control.MouseFilterEnum.Pass,
+            OffsetLeft = -460f, OffsetRight = 460f,
         };
-        panel.AddChild(column);
+        panel.AddChild(frame);
 
-        column.AddChild(Styling.Heading(L.T("CHOOSE WHAT TO PASTE")));
+        var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
+        column.AddThemeConstantOverride("separation", 8);
+        frame.AddChild(column);
+
+        column.AddChild(Styling.Heading(L.T("Choose What to Paste")));
         column.AddChild(Styling.Body(ModMenuPage.PagesInMenu
             ? L.F("Loaded: {0}. Groups are set up under Mods in the pause menu.", StampLibrary.PasteTargetName)
             : L.F("Loaded: {0}. Groups are set up in the compendium, under Stamps.", StampLibrary.PasteTargetName)));
@@ -91,9 +98,9 @@ internal static class StampSelector
         if (StampLibrary.Count == 0)
         {
             column.AddChild(Styling.Body(ModMenuPage.PagesInMenu
-                ? L.T("You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
+                ? L.T("You have no stamps yet. Draw on the map and press Save Drawing below, or open " +
                       "Mods in the pause menu to draw one on a blank pad.")
-                : L.T("You have no stamps yet. Draw on the map and press SAVE DRAWING below, or open " +
+                : L.T("You have no stamps yet. Draw on the map and press Save Drawing below, or open " +
                       "Stamps in the compendium to draw one on a blank pad.")));
         }
 
@@ -167,18 +174,22 @@ internal static class StampSelector
             }
         }
 
-        var buttons = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 52f) };
+        var buttons = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 52f), Alignment = BoxContainer.AlignmentMode.Center };
+        buttons.AddThemeConstantOverride("separation", 24);
         column.AddChild(buttons);
 
+        // Cancel on the left, like the game's popups.
+        var close = Styling.Button(L.T("Close"), () => Dismiss(panel), Kind.Cancel);
+        SharedUi.BackOn(close);
+        buttons.AddChild(close);
+
         // Keeps "save what I just drew" available now that the toolbar is down to two buttons.
-        buttons.AddChild(Styling.Button(L.T("SAVE DRAWING"), () =>
+        buttons.AddChild(Styling.Button(L.T("Save Drawing"), () =>
         {
             SaveCurrentDrawing();
             Dismiss(panel);
             Toggle(screen, toolbar);        // reopen so the new stamp shows up
-        }, primary: true));
-
-        buttons.AddChild(Styling.Button(L.T("CLOSE"), () => Dismiss(panel)));
+        }, Kind.Primary));
 
         return panel;
     }

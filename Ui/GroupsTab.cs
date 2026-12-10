@@ -1,5 +1,6 @@
 using Godot;
 using Sts2Loc;
+using Sts2Ui;
 
 namespace Sts2MapStamps.Ui;
 
@@ -109,7 +110,7 @@ internal static class GroupsTab
 
         var tint = new ColorRect
         {
-            Color = selected ? new Color(0.88f, 0.74f, 0.33f, 0.34f) : new Color(1f, 1f, 1f, 0f),
+            Color = Tiles.SelectionColor(selected),
             AnchorRight = 1f, AnchorBottom = 1f, OffsetBottom = -28f,
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
@@ -151,7 +152,7 @@ internal static class GroupsTab
         plus.AnchorBottom = 1f;
         plus.OffsetBottom = -28f;
         plus.MouseFilter = Control.MouseFilterEnum.Ignore;
-        if (plus is Label label) label.VerticalAlignment = VerticalAlignment.Center;
+        plus.VerticalAlignment = VerticalAlignment.Center;
         tile.AddChild(plus);
 
         tile.GuiInput += e =>
@@ -202,17 +203,17 @@ internal static class GroupsTab
         }
         else
         {
-            row.AddChild(Styling.Button(L.T("USE GROUP"), () =>
+            row.AddChild(Styling.Button(L.T("Use Group"), () =>
             {
                 StampLibrary.UseGroup(group);
                 Main.Logger.Info($"Loaded group '{group.Name}' for pasting " +
                                  $"({StampLibrary.MembersOf(group).Count} stamp(s), " +
                                  $"{(group.Randomize ? "random" : "in order")}).");
                 StampScreen.Rebuild(parent);
-            }, primary: true));
+            }, Kind.Primary));
         }
 
-        row.AddChild(Styling.Button(L.T("DELETE GROUP"), () =>
+        row.AddChild(Styling.Button(L.T("Delete Group"), () =>
         {
             string name2 = group.Name;
             StampLibrary.DeleteGroup(group);

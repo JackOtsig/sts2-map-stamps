@@ -1,5 +1,7 @@
 using Godot;
 using Sts2Loc;
+using Sts2Ui;
+using SharedUi = Sts2Ui.Ui;
 
 namespace Sts2MapStamps.Ui;
 
@@ -13,12 +15,10 @@ namespace Sts2MapStamps.Ui;
 ///   * Our csproj uses Microsoft.NET.Sdk, so Godot's source generators do not run and defining a
 ///     new Godot node type is not safe here.
 ///   So the panel is composed from built-in types and parented directly to the screen that opened
-///   it. Chrome comes from <see cref="Styling"/>, which harvests real game widgets.
+///   it. The look comes from the shared style: the root carries its theme, the content sits in its frame.
 ///
-/// The tab buttons are always visible; the current tab's button is disabled via
-/// NClickableControl.Disable(), which both greys it and stops it taking clicks. That has to happen
-/// after the clone is in the tree, because Disable() calls the virtual OnDisable() and
-/// NPopupYesNoButton's visuals (_hsv, _outline) are only resolved in its _Ready.
+/// The tab buttons are always visible; the current tab's is the primary (highlighted) kind and does nothing when
+/// pressed. CLOSE is the cancel kind and answers Escape and the controller's back button.
 /// </summary>
 internal static class StampScreen
 {
@@ -104,8 +104,7 @@ internal static class StampScreen
     /// open -- so reopening did nothing. Reject anything invalid or already queued for deletion.
     ///
     /// (Half two was in Styling, which used to cache live compendium nodes; those are freed with
-    /// that screen, which is where the ObjectDisposedException came from. Templates are now our own
-    /// orphan copies.)
+    /// that screen, which is where the ObjectDisposedException came from. Nothing is borrowed now.)
     /// </summary>
     private static Control? Find(Node parent)
     {
@@ -130,22 +129,28 @@ internal static class StampScreen
             AnchorRight = 1f,
             AnchorBottom = 1f,
             MouseFilter = Control.MouseFilterEnum.Stop,
+            Theme = SharedUi.Theme,
         };
 
         panel.AddChild(new ColorRect
         {
-            Color = new Color(0f, 0f, 0f, 0.86f),
+            Color = SharedUi.Backdrop,
             AnchorRight = 1f,
             AnchorBottom = 1f,
             MouseFilter = Control.MouseFilterEnum.Ignore,
         });
 
-        var column = new VBoxContainer
+        // Wider than the 1000 px column it holds, by the frame's margins.
+        var frame = new PanelContainer
         {
             AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 0.05f, AnchorBottom = 0.95f,
-            OffsetLeft = -500f, OffsetRight = 500f,
+            OffsetLeft = -560f, OffsetRight = 560f,
         };
-        panel.AddChild(column);
+        panel.AddChild(frame);
+
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", SharedUi.Gap);
+        frame.AddChild(column);
 
         column.AddChild(BuildHeader(parent));
 
@@ -163,7 +168,9 @@ internal static class StampScreen
             default:           body.AddChild(StampsTab.Build(parent)); break;
         }
 
-        column.AddChild(Styling.Button(L.T("CLOSE"), () => Close(parent, panel)));
+        var close = Styling.Button(L.T("Close"), () => Close(parent, panel), Kind.Cancel);
+        SharedUi.BackOn(close);
+        column.AddChild(close);
 
         return panel;
     }
@@ -173,9 +180,9 @@ internal static class StampScreen
     {
         var header = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 56f) };
 
-        header.AddChild(TabButton(parent, L.T("NEW STAMP"), Tab.NewStamp));
-        header.AddChild(TabButton(parent, L.T("STAMPS"), Tab.Stamps));
-        header.AddChild(TabButton(parent, L.T("GROUPS"), Tab.Groups));
+        header.AddChild(TabButton(parent, L.T("New Stamp"), Tab.NewStamp));
+        header.AddChild(TabButton(parent, L.T("Stamps"), Tab.Stamps));
+        header.AddChild(TabButton(parent, L.T("Groups"), Tab.Groups));
 
         return header;
     }
@@ -186,11 +193,12 @@ internal static class StampScreen
 
         var button = Styling.Button(label, () =>
         {
+            if (current) return;
             _tab = tab;
             Rebuild(parent);
-        }, primary: current);
+        }, current ? Kind.Primary : Kind.Normal);
 
-        if (current) Styling.MarkAsCurrent(button);
+        button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         return button;
     }
 }

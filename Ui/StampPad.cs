@@ -1,5 +1,6 @@
 using Godot;
 using Sts2Loc;
+using Sts2Ui;
 
 namespace Sts2MapStamps.Ui;
 
@@ -36,9 +37,9 @@ internal static class StampPad
 
         root.AddChild(Styling.Body(L.T(
             "Hold the left mouse button inside the box to draw. Each drag is one stroke. " +
-            "SAVE STAMP adds it to your library.")));
+            "Save Stamp adds it to your library.")));
 
-        // The canvas sits on the game's panel art so it reads as a drawing surface.
+        // The canvas sits on a field box so it reads as a drawing surface.
         var frame = new Control
         {
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
@@ -58,11 +59,11 @@ internal static class StampPad
         frame.AddChild(_canvas);
         _canvas.GuiInput += OnCanvasInput;
 
-        var buttons = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 56f) };
+        var buttons = new HBoxContainer { CustomMinimumSize = new Vector2(0f, 56f), Alignment = BoxContainer.AlignmentMode.Center };
         root.AddChild(buttons);
 
-        buttons.AddChild(Styling.Button(L.T("SAVE STAMP"), () => Save(parent), primary: true));
-        buttons.AddChild(Styling.Button(L.T("CLEAR"), ClearCanvas));
+        buttons.AddChild(Styling.Button(L.T("Save Stamp"), () => Save(parent), Kind.Primary));
+        buttons.AddChild(Styling.Button(L.T("Clear"), ClearCanvas));
 
         return root;
     }

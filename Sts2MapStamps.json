@@ -3,7 +3,7 @@
   "name": "Map Stamps",
   "author": "Jack",
   "description": "Save the shapes you draw on the map as reusable stamps and paste them anywhere. The map toolbar gains a stamp selector and a stamp paster. Draw new stamps, manage them, and build groups that paste as a set, in order or at random: from SSMM's Control Panel if you use SSMM, or else from Compendium -> Stamps.",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "has_pck": false,
   "has_dll": true,
   "affects_gameplay": false,

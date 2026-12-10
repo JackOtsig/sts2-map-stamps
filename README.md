@@ -18,6 +18,18 @@ Stamps are saved in the game's data folder, outside the mod, so updating or even
 
 Map Stamps doesn't change gameplay at all, so it won't stop you joining a co-op lobby. Only you need it: the other players don't, and they see your stamps as ordinary map drawings.
 
+![](docs/image.png)
+
+![](docs/01-ssmm-stamps-screen-stamps.png)
+
+![](docs/02-ssmm-stamps-screen-newstamp.png)
+
+![](docs/03-ssmm-stamps-screen-groups.png)
+
+![](docs/04-ssmm-stamps-picker.png)
+
+![](docs/05-ssmm-ssmm-sts2mapstamps.png)
+
 ## Building
 
 You need the .NET 9 SDK. Run `dotnet build -c Release`. It uses your installed copy of the game if it finds one, and public reference assemblies if it doesn't. The mod is `bin/Release/net9.0/Sts2MapStamps.dll` plus `Sts2MapStamps.json`.
