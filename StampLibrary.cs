@@ -56,12 +56,14 @@ public static class StampLibrary
         [JsonPropertyName("_readme")] public string[] Readme { get; set; } = Array.Empty<string>();
         [JsonPropertyName("stamps")] public List<Stamp> Stamps { get; set; } = new();
         [JsonPropertyName("groups")] public List<StampGroup> Groups { get; set; } = new();
+        [JsonPropertyName("emoji_recent")] public List<string> EmojiRecent { get; set; } = new();
     }
 
     private static readonly JsonSerializerOptions _json = new() { WriteIndented = true };
 
     private static List<Stamp> _stamps = new();
     private static List<StampGroup> _groups = new();
+    private static List<string> _emojiRecent = new();
 
     public static IReadOnlyList<Stamp> Stamps => _stamps;
     public static IReadOnlyList<StampGroup> Groups => _groups;
@@ -82,6 +84,7 @@ public static class StampLibrary
             var parsed = JsonSerializer.Deserialize<LibraryFile>(File.ReadAllText(FilePath), _json);
             _stamps = parsed?.Stamps ?? new List<Stamp>();
             _groups = parsed?.Groups ?? new List<StampGroup>();
+            _emojiRecent = parsed?.EmojiRecent ?? new List<string>();
 
             int migrated = Migrate();
             RegisterMissingGroups();
@@ -93,10 +96,19 @@ public static class StampLibrary
         }
         catch (Exception ex)
         {
-            // Fail open: a broken library must not stop the game or the rest of the mod.
+            // Fail open: a broken library must not stop the game or the rest of the mod. The file is copied aside
+            // first, since the next change (an emoji click is one) saves over it.
             _stamps = new();
             _groups = new();
-            Main.Logger.Error($"Could not read {FilePath}, starting empty: {ex.Message}");
+            _emojiRecent = new();
+            string kept = "";
+            try
+            {
+                kept = $"{FilePath}.unreadable-{DateTime.Now:yyyyMMdd-HHmmss}";
+                File.Copy(FilePath, kept, overwrite: true);
+            }
+            catch (Exception copy) { kept = $"(not kept: {copy.Message})"; }
+            Main.Logger.Error($"Could not read {FilePath}, starting empty; the file was kept as {kept}: {ex.Message}");
         }
     }
 
@@ -142,6 +154,7 @@ public static class StampLibrary
                 },
                 Stamps = _stamps,
                 Groups = _groups,
+                EmojiRecent = _emojiRecent,
             };
             File.WriteAllText(FilePath, JsonSerializer.Serialize(file, _json));
         }
@@ -157,7 +170,17 @@ public static class StampLibrary
     /// Store a set of strokes as a stamp, normalising them to their own bounding-box origin.
     /// </summary>
     /// <returns>The stamp, or null when there was nothing worth saving.</returns>
-    public static Stamp? Add(List<List<Vector2>> strokes)
+    public static Stamp? Add(List<List<Vector2>> strokes, string? name = null)
+    {
+        var stamp = Make(strokes, name ?? L.F("Stamp {0}", _stamps.Count + 1));
+        if (stamp is null) return null;
+        _stamps.Add(stamp);
+        Save();
+        return stamp;
+    }
+
+    /// <summary>A stamp from strokes, not added to the library.</summary>
+    private static Stamp? Make(List<List<Vector2>> strokes, string name)
     {
         // 0.6.1: a single click is a dot, not nothing. Give it a second point so it saves and
         // pastes like the game's own dots (which start as two points half a pixel apart).
@@ -170,8 +193,8 @@ public static class StampLibrary
         float minY = usable.Min(s => s.Min(p => p.Y));
         var origin = new Vector2(minX, minY);
 
-        // Default name in the player's language; it is saved as typed data from then on.
-        var stamp = new Stamp { Name = L.F("Stamp {0}", _stamps.Count + 1) };
+        // Default names are in the player's language; saved as typed data from then on.
+        var stamp = new Stamp { Name = name };
         foreach (var stroke in usable)
         {
             var flat = new List<float>(stroke.Count * 2);
@@ -183,10 +206,37 @@ public static class StampLibrary
             }
             stamp.Strokes.Add(flat);
         }
-
-        _stamps.Add(stamp);
-        Save();
         return stamp;
+    }
+
+    // ----------------------------------------------------------------- emoji
+
+    /// <summary>Emoji keys, the most recent first. Kept in stamps.json, so a backup has them too.</summary>
+    public static IReadOnlyList<string> EmojiRecent => _emojiRecent;
+
+    private const int RecentKept = 24;
+
+    public static void NoteEmoji(string key)
+    {
+        _emojiRecent.Remove(key);
+        _emojiRecent.Insert(0, key);
+        if (_emojiRecent.Count > RecentKept) _emojiRecent.RemoveRange(RecentKept, _emojiRecent.Count - RecentKept);
+        Save();
+    }
+
+    /// <summary>Load an emoji for pasting without saving it as a stamp.</summary>
+    internal static void UseEmoji(EmojiLibrary.Emoji emoji)
+    {
+        _transient = Make(EmojiLibrary.ToStrokes(emoji), $":{emoji.Name}:");
+        _selectedGroup = null;
+        NoteEmoji(emoji.Key);
+    }
+
+    /// <summary>Save an emoji as an ordinary stamp, named after it, so it can go in groups.</summary>
+    internal static Stamp? AddEmoji(EmojiLibrary.Emoji emoji)
+    {
+        NoteEmoji(emoji.Key);
+        return Add(EmojiLibrary.ToStrokes(emoji), $":{emoji.Name}:");
     }
 
     /// <summary>Rehydrate a stamp's strokes as points scaled, then offset to <paramref name="anchor"/>.</summary>
@@ -306,6 +356,9 @@ public static class StampLibrary
     // ----------------------------------------------------------------- paste material
 
     private static Stamp? _selectedStamp;
+
+    /// <summary>An emoji loaded for pasting that isn't in the library. Picking a stamp or a group replaces it.</summary>
+    private static Stamp? _transient;
     private static StampGroup? _selectedGroup;
 
     /// <summary>Per-group position in the sequential walk. In memory only, by design.</summary>
@@ -323,6 +376,7 @@ public static class StampLibrary
     {
         get
         {
+            if (_transient is not null) return _transient;
             if (_selectedStamp is not null && _stamps.Contains(_selectedStamp)) return _selectedStamp;
             _selectedStamp = Newest;
             return _selectedStamp;
@@ -330,6 +384,7 @@ public static class StampLibrary
         set
         {
             _selectedStamp = value;
+            _transient = null;
             _selectedGroup = null;          // choosing a stamp replaces a group as the material
         }
     }
@@ -337,6 +392,7 @@ public static class StampLibrary
     public static void UseGroup(StampGroup group)
     {
         _selectedGroup = group;
+        _transient = null;
         _sequence.Remove(group.Name);       // "the first time" means the first member
     }
 

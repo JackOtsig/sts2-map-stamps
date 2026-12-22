@@ -1,5 +1,4 @@
 using Godot;
-using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
@@ -33,6 +32,7 @@ internal static class PasteMode
     private static Control? _overlay;
     private static Control? _button;
     private static bool _pasted;         // since it was armed
+    private static EscapeGuard? _guard;
 
     internal static bool Active => _overlay is not null && GodotObject.IsInstanceValid(_overlay);
 
@@ -48,13 +48,6 @@ internal static class PasteMode
     internal static void Enter(NMapScreen screen, Control toolbar)
     {
         Exit();
-
-        if (StampLibrary.Count == 0)
-        {
-            Main.Logger.Info("No stamps saved yet -- use the stamp selector, or the Stamps page " +
-                             "in the compendium, to make one first.");
-            return;
-        }
 
         if (!StampLibrary.HasPasteMaterial)
         {
@@ -77,7 +70,7 @@ internal static class PasteMode
         screen.AddChild(overlay);                            // last child == on top
         _overlay = overlay;
         _pasted = false;
-        BindEscape(overlay, true);
+        _guard = EscapeGuard.Take(screen, Exit);     // Escape stops pasting, without closing the map
 
         SetButtonArmed(true);
         ApplyCursor(true);
@@ -89,29 +82,14 @@ internal static class PasteMode
     {
         if (_overlay is not null && GodotObject.IsInstanceValid(_overlay))
         {
-            BindEscape(_overlay, false);
             _overlay.GetParent()?.RemoveChild(_overlay);
             _overlay.QueueFree();
         }
         _overlay = null;
+        _guard?.Release();
+        _guard = null;
         SetButtonArmed(false);
         ApplyCursor(false);
-    }
-
-    /// <summary>
-    /// Escape stops pasting. Through the game's own hotkeys, where the newest screen gets the key: without
-    /// this it closes the map, and with the pause menu open over the map it's still the pause menu's.
-    /// </summary>
-    private static void BindEscape(Control overlay, bool on)
-    {
-        if (NHotkeyManager.Instance is not { } hotkeys) return;
-#if STS2_BETA
-        if (on) hotkeys.PushHotkeyPressedBinding(MegaInput.pauseAndBack, overlay, Exit);
-        else hotkeys.RemoveHotkeyPressedBinding(MegaInput.pauseAndBack, overlay, Exit);
-#else
-        if (on) hotkeys.PushHotkeyPressedBinding(MegaInput.pauseAndBack, Exit);
-        else hotkeys.RemoveHotkeyPressedBinding(MegaInput.pauseAndBack, Exit);
-#endif
     }
 
     /// <summary>

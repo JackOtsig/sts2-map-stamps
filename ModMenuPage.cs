@@ -67,6 +67,23 @@ internal static class ModMenuPage
                  "0 is the most exact. Higher values make smaller stamps, which are lighter to send in co-op.")]
     public static double Smoothing { get; set; } = 0.75;
 
+    internal enum EmojiDetail
+    {
+        [Description("Low")] Low,
+        [Description("Normal")] Normal,
+        [Description("High")] High,
+    }
+
+    [Category("Emoji")]
+    [DisplayName("Emoji size"), Range(48, 320), Setting(Step = 8)]
+    [Description("How wide emoji are, in the map's pixels. Stamp size (%) applies on top when you paste.")]
+    public static int EmojiSize { get; set; } = 120;
+
+    [Category("Emoji")]
+    [DisplayName("Emoji detail")]
+    [Description("Less detail sends less to the other players in co-op. Saved emoji keep the detail they were saved with.")]
+    public static EmojiDetail Detail { get; set; } = EmojiDetail.Normal;
+
     /// <summary>Kept with the groups in stamps.json, so SSMM doesn't save it.</summary>
     [Category("Groups")]
     [DisplayName("Groups pasted in random order"), JsonIgnore]
@@ -103,6 +120,10 @@ internal static class ModMenuPage
     [Description("Sort stamps into groups that paste as a set.")]
     public static string Groups() => Open(StampScreen.Tab.Groups);
 
+    [DisplayName("Emoji"), Action(BlockedBy = nameof(WhyNoPages))]
+    [Description("Every Discord emoji. Save the ones you like to your stamps.")]
+    public static string Emoji() => Open(StampScreen.Tab.Emoji);
+
     /// <summary>The empty text keeps SSMM from showing "Done." under the button.</summary>
     private static string Open(StampScreen.Tab tab)
     {
@@ -132,8 +153,14 @@ internal static class ModMenuPage
     private static string? WhyNoBackup() =>
         File.Exists(StampLibrary.FilePath) ? null : L.T("You have no stamps yet.");
 
-    [DisplayName("Open the stamps folder")]
-    public static void OpenFolder() => OS.ShellOpen(StampLibrary.Directory_);
+    /// <summary>Copies the path: Workshop mods may not open folders or start other programs.</summary>
+    [DisplayName("Copy the stamps folder's path")]
+    [Description("Paste it into File Explorer's address bar to find your stamps and backups.")]
+    public static string CopyFolderPath()
+    {
+        DisplayServer.ClipboardSet(StampLibrary.Directory_);
+        return L.F("Copied: {0}", StampLibrary.Directory_);
+    }
 
     internal static string Translate(string english) => L.T(english);
 }

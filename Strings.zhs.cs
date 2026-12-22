@@ -110,8 +110,6 @@ internal static partial class L
             "你还没有印章。",
         ["Saved as {0}."] =
             "已保存为{0}。",
-        ["Open the stamps folder"] =
-            "打开印章文件夹",
         ["On the map"] = "地图上",
         ["Show the stamp buttons"] = "显示印章按钮",
         ["The two stamp buttons next to the map's drawing tools."] = "地图绘画工具旁的两个印章按钮。",
@@ -147,5 +145,44 @@ internal static partial class L
         ["Sort stamps into groups that paste as a set."] = "将印章整理成可以整套盖下的分组。",
         ["This page needs a mouse. Move the mouse, then open this menu again."] =
             "此页面需要鼠标。请移动鼠标，然后重新打开此菜单。",
+
+        // ---- emoji
+        ["Emoji"] = "表情符号",
+        ["My Stamps"] = "我的印章",
+        ["Search, like skull or :fire:"] = "搜索，例如“骷髅”或 :fire:",
+        ["No emoji match that."] = "没有匹配的表情符号。",
+        ["Emoji you paste or save show up here."] = "你盖下或保存过的表情符号会显示在这里。",
+        ["1 emoji"] = "1个表情符号",
+        ["{0} emoji"] = "{0}个表情符号",
+        ["Recent"] = "最近",
+        ["People"] = "人物",
+        ["Nature"] = "自然",
+        ["Food"] = "食物",
+        ["Activities"] = "活动",
+        ["Travel"] = "旅行",
+        ["Objects"] = "物品",
+        ["Symbols"] = "符号",
+        ["Flags"] = "旗帜",
+        ["Emoji shapes traced from Twemoji (© Twitter, Inc and other contributors, CC-BY 4.0), " +
+         "redrawn as single-colour lines."] =
+            "表情符号的形状描自Twemoji（© Twitter, Inc及其他贡献者，CC-BY 4.0），并重绘为单色线条。",
+        ["Saved {0} to your stamps."] = "已将{0}保存到你的印章。",
+        ["Click to paste. Right-click to save it to your stamps."] = "点击即可盖章。右键点击可保存到你的印章。",
+        ["Click an emoji to save it to your stamps. Then you can put it in groups."] =
+            "点击表情符号即可保存到你的印章，之后可以放入分组。",
+        ["Emoji size"] = "表情符号大小",
+        ["How wide emoji are, in the map's pixels. Stamp size (%) applies on top when you paste."] =
+            "表情符号的宽度（以地图像素计）。盖章时还会再乘以“印章大小（%）”。",
+        ["Emoji detail"] = "表情符号细节",
+        ["Less detail sends less to the other players in co-op. Saved emoji keep the detail they were saved with."] =
+            "细节越少，多人游戏中发送给其他玩家的数据越少。已保存的表情符号保持保存时的细节。",
+        ["Low"] = "低",
+        ["Normal"] = "普通",
+        ["High"] = "高",
+        ["Every Discord emoji. Save the ones you like to your stamps."] = "所有Discord表情符号。把喜欢的保存到你的印章。",
+        ["Copy the stamps folder's path"] = "复制印章文件夹的路径",
+        ["Paste it into File Explorer's address bar to find your stamps and backups."] =
+            "将其粘贴到文件资源管理器的地址栏，即可找到你的印章和备份。",
+        ["Copied: {0}"] = "已复制：{0}",
     };
 }

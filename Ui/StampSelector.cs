@@ -20,6 +20,11 @@ internal static class StampSelector
     private const string PanelName = "Sts2StampSelector";
     private const float GroupTileSize = 104f;
 
+    private static EscapeGuard? _guard;
+
+    /// <summary>The picker shows the emoji tab; remembered between openings.</summary>
+    private static bool _emojiTab;
+
     /// <summary>As many as fit where five of the default 128 px do.</summary>
     private static int Columns => 5 * 128 / ModMenuPage.PreviewSize;
 
@@ -30,7 +35,10 @@ internal static class StampSelector
 
         try
         {
-            screen.AddChild(Build(screen, toolbar));
+            var panel = Build(screen, toolbar);
+            screen.AddChild(panel);
+            // Escape closes the picker, and only the picker (a Back shortcut would let the map close too).
+            _guard = EscapeGuard.Take(screen, () => { if (GodotObject.IsInstanceValid(panel)) Dismiss(panel); });
         }
         catch (Exception ex)
         {
@@ -52,6 +60,8 @@ internal static class StampSelector
 
     private static void Dismiss(Control panel)
     {
+        _guard?.Release();
+        _guard = null;
         panel.GetParent()?.RemoveChild(panel);
         panel.QueueFree();
     }
@@ -91,6 +101,39 @@ internal static class StampSelector
         frame.AddChild(column);
 
         column.AddChild(Styling.Heading(L.T("Choose What to Paste")));
+
+        var tabs = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        tabs.AddThemeConstantOverride("separation", 12);
+        foreach (var (label, emoji) in new[] { (L.T("My Stamps"), false), (L.T("Emoji"), true) })
+            tabs.AddChild(Styling.Button(label, () =>
+            {
+                if (_emojiTab == emoji) return;
+                _emojiTab = emoji;
+                Dismiss(panel);
+                Toggle(screen, toolbar);
+            }, _emojiTab == emoji ? Kind.Primary : Kind.Normal));
+        column.AddChild(tabs);
+
+        if (_emojiTab)
+        {
+            column.AddChild(EmojiGrid.Build((emoji, save) =>
+            {
+                if (save)
+                {
+                    if (StampLibrary.AddEmoji(emoji) is { } stamp)
+                        SharedUi.Toast(screen, L.F("Saved {0} to your stamps.", stamp.Name));
+                    return;
+                }
+                StampLibrary.UseEmoji(emoji);
+                Main.Logger.Info($"Loaded emoji :{emoji.Name}: for pasting.");
+                Picked(panel, screen, toolbar);
+            }, L.T("Click to paste. Right-click to save it to your stamps."),
+            () => { if (_guard is { } guard) guard.Escaped(); else Dismiss(panel); }));
+
+            var closeEmoji = Styling.Button(L.T("Close"), () => Dismiss(panel), Kind.Cancel);
+            column.AddChild(closeEmoji);
+            return panel;
+        }
         column.AddChild(Styling.Body(ModMenuPage.PagesInMenu
             ? L.F("Loaded: {0}. Groups are set up under Mods in the pause menu.", StampLibrary.PasteTargetName)
             : L.F("Loaded: {0}. Groups are set up in the compendium, under Stamps.", StampLibrary.PasteTargetName)));
@@ -180,7 +223,6 @@ internal static class StampSelector
 
         // Cancel on the left, like the game's popups.
         var close = Styling.Button(L.T("Close"), () => Dismiss(panel), Kind.Cancel);
-        SharedUi.BackOn(close);
         buttons.AddChild(close);
 
         // Keeps "save what I just drew" available now that the toolbar is down to two buttons.

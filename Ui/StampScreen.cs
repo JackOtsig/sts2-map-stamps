@@ -24,11 +24,12 @@ internal static class StampScreen
 {
     private const string PanelName = "Sts2StampScreen";
     private const string LayerName = "Sts2StampLayer";
+    private static EscapeGuard? _layerGuard;
 
     /// <summary>Over SSMM's panel (85), which stays open underneath and is what closing goes back to.</summary>
     private const int LayerAboveMenu = 86;
 
-    internal enum Tab { NewStamp, Stamps, Groups }
+    internal enum Tab { NewStamp, Stamps, Groups, Emoji }
 
     /// <summary>Survives a rebuild, so editing something does not throw you back to a default tab.</summary>
     private static Tab _tab = Tab.Stamps;
@@ -61,15 +62,18 @@ internal static class StampScreen
             MouseFilter = Control.MouseFilterEnum.Ignore,
             Modulate = Colors.Transparent,
         };
-        escape.Pressed += layer.QueueFree;
+        escape.Pressed += () => { if (_layerGuard is { } guard) guard.Escaped(); else layer.QueueFree(); };
         host.AddChild(escape);
+        // The game also turns Escape into back actions, which would reach the map's Back button under us.
+        _layerGuard?.Release();
+        _layerGuard = EscapeGuard.Take(root, () => { if (GodotObject.IsInstanceValid(layer)) layer.QueueFree(); });
 
         Show(host, tab);
     }
 
     private static void Close(Control parent, Control panel)
     {
-        if (parent.GetParent() is CanvasLayer layer && layer.Name == LayerName) layer.QueueFree();
+        if (parent.GetParent() is CanvasLayer layer && layer.Name == LayerName) { layer.QueueFree(); _layerGuard?.Release(); _layerGuard = null; }
         else Dismiss(panel);
     }
 
@@ -165,6 +169,14 @@ internal static class StampScreen
         {
             case Tab.NewStamp: body.AddChild(StampPad.BuildEmbedded(parent)); break;
             case Tab.Groups:   body.AddChild(GroupsTab.Build(parent)); break;
+            case Tab.Emoji:
+                body.AddChild(EmojiGrid.Build((emoji, _) =>
+                {
+                    if (StampLibrary.AddEmoji(emoji) is { } stamp)
+                        SharedUi.Toast(parent, L.F("Saved {0} to your stamps.", stamp.Name));
+                }, L.T("Click an emoji to save it to your stamps. Then you can put it in groups."),
+                () => { if (parent.GetParent() is CanvasLayer && _layerGuard is { } guard) guard.Escaped(); else Close(parent, panel); }));
+                break;
             default:           body.AddChild(StampsTab.Build(parent)); break;
         }
 
@@ -183,6 +195,7 @@ internal static class StampScreen
         header.AddChild(TabButton(parent, L.T("New Stamp"), Tab.NewStamp));
         header.AddChild(TabButton(parent, L.T("Stamps"), Tab.Stamps));
         header.AddChild(TabButton(parent, L.T("Groups"), Tab.Groups));
+        header.AddChild(TabButton(parent, L.T("Emoji"), Tab.Emoji));
 
         return header;
     }

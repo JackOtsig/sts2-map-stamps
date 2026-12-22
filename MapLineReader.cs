@@ -157,10 +157,12 @@ internal static class MapLineReader
     /// their neighbours. The shape stays put to under a pixel by default, while straight-ish runs shed
     /// most of their points, which keeps the paste a partner receives small.
     /// </summary>
-    private static List<Vector2> Simplify(List<Vector2> points)
+    private static List<Vector2> Simplify(List<Vector2> points) => Simplify(points, ModMenuPage.Smoothing);
+
+    /// <summary>The same with a given tolerance, for emoji detail.</summary>
+    internal static List<Vector2> Simplify(List<Vector2> points, double tolerance)
     {
         if (points.Count <= 2) return points;
-        double tolerance = ModMenuPage.Smoothing;
         var keep = new bool[points.Count];
         keep[0] = keep[^1] = true;
         var stack = new Stack<(int, int)>();
