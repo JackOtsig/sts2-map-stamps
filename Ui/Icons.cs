@@ -30,6 +30,9 @@ internal static class Icons
     /// <summary>The same with the draw button's glow, while paste mode is on.</summary>
     internal static ImageTexture? PasteGlow => Texture("paste_glow");
 
+    /// <summary>A curved arrow back, in place of the broom on the map's erase-all button.</summary>
+    internal static ImageTexture? Undo => Texture("undo");
+
     /// <summary>The coloured stamp, for the Compendium's Stamps button.</summary>
     internal static ImageTexture? Compendium => Texture("compendium");
 

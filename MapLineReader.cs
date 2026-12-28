@@ -33,27 +33,36 @@ internal static class MapLineReader
     /// <summary>Ink points are re-spaced to this before erasing, so a cut lands where the eraser was.</summary>
     private const float Step = 2f;
 
+    /// <summary>What holds the local player's lines, in drawing order. Null when they've drawn nothing yet.</summary>
+    /// <exception cref="MissingFieldException">The game changed.</exception>
+    internal static SubViewport? LocalViewport(NMapDrawings drawings)
+    {
+        _states ??= Field(typeof(NMapDrawings), "_drawingStates");
+        _netService ??= Field(typeof(NMapDrawings), "_netService");
+        ulong me = (_netService.GetValue(drawings) as INetGameService)?.NetId ?? 0;
+        foreach (var state in (IEnumerable)_states.GetValue(drawings)!)
+        {
+            _statePlayer ??= Field(state.GetType(), "playerId");
+            _stateViewport ??= Field(state.GetType(), "drawViewport");
+            if ((ulong)_statePlayer.GetValue(state)! == me) return _stateViewport.GetValue(state) as SubViewport;
+        }
+        return null;
+    }
+
+    internal static bool IsEraser(NMapDrawings drawings, Line2D line)
+    {
+        _eraserMaterial ??= Field(typeof(NMapDrawings), "_eraserMaterial");
+        return _eraserMaterial.GetValue(drawings) is Material eraser && line.Material == eraser;
+    }
+
+    private static FieldInfo Field(Type type, string name) =>
+        AccessTools.Field(type, name) ?? throw new MissingFieldException(type.Name, name);
+
     internal static List<List<Vector2>>? TryRead(NMapDrawings drawings)
     {
         try
         {
-            _states ??= AccessTools.Field(typeof(NMapDrawings), "_drawingStates");
-            _eraserMaterial ??= AccessTools.Field(typeof(NMapDrawings), "_eraserMaterial");
-            _netService ??= AccessTools.Field(typeof(NMapDrawings), "_netService");
-            if (_states is null || _eraserMaterial is null || _netService is null) return null;
-
-            ulong me = (_netService.GetValue(drawings) as INetGameService)?.NetId ?? 0;
-            var eraser = _eraserMaterial.GetValue(drawings) as Material;
-
-            SubViewport? viewport = null;
-            foreach (var state in (IEnumerable)_states.GetValue(drawings)!)
-            {
-                var type = state.GetType();
-                _statePlayer ??= AccessTools.Field(type, "playerId");
-                _stateViewport ??= AccessTools.Field(type, "drawViewport");
-                if (_statePlayer is null || _stateViewport is null) return null;
-                if ((ulong)_statePlayer.GetValue(state)! == me) viewport = _stateViewport.GetValue(state) as SubViewport;
-            }
+            var viewport = LocalViewport(drawings);
             if (viewport is null) return new List<List<Vector2>>();     // nothing drawn yet
 
             var ink = new List<Ink>();
@@ -65,7 +74,7 @@ internal static class MapLineReader
                 if (points.Count == 0) continue;
                 float width = Math.Max(line.Width * 2f, 1f);
 
-                if (eraser is not null && line.Material == eraser)
+                if (IsEraser(drawings, line))
                 {
                     erasers++;
                     ink = Erase(ink, points, width * 0.5f);

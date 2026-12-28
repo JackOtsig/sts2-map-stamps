@@ -112,6 +112,11 @@ internal static partial class L
             "已儲存為{0}。",
         ["On the map"] = "地圖上",
         ["Show the stamp buttons"] = "顯示印章按鈕",
+        ["Undo"] = "撤銷",
+        ["Take back your last stroke or stamp."] = "撤銷你最近的一筆或一個印章。",
+        ["Undo instead of erase all"] = "用撤銷代替全部清除",
+        ["The map's erase-all button takes back your last stroke or stamp. Turn this off to get erase all back."] =
+            "地圖上的全部清除按鈕改為撤銷你最近的一筆或一個印章。關閉後恢復全部清除。",
         ["The two stamp buttons next to the map's drawing tools."] = "地圖繪圖工具旁的兩個印章按鈕。",
         ["Stamp size (%)"] = "印章大小（%）",
         ["How big stamps are pasted. 100 is the size they were drawn at."] = "蓋下的印章有多大。100為繪製時的大小。",

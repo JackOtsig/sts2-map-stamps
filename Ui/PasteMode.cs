@@ -277,6 +277,7 @@ internal static class PasteMode
             // Pasting drives the very API the recorder listens to, so mute it for the duration or
             // every pasted stroke is re-recorded as fresh player input.
             DrawingRecorder.Suppressed = true;
+            int before = MapUndo.LocalLines(drawings).Count;
             try
             {
                 foreach (var stroke in StampLibrary.StrokesAt(stamp, anchor, scale))
@@ -287,6 +288,7 @@ internal static class PasteMode
                         drawings.UpdateCurrentLinePositionLocal(stroke[i]);
                     drawings.StopLineLocal();
                 }
+                MapUndo.TagPaste(drawings, before);
             }
             finally
             {

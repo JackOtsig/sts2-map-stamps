@@ -32,6 +32,11 @@ internal static class ModMenuPage
     public static bool ShowButtons { get; set; } = true;
 
     [Category("On the map")]
+    [DisplayName("Undo instead of erase all"), Setting(Applies = Applies.NextRun)]
+    [Description("The map's erase-all button takes back your last stroke or stamp. Turn this off to get erase all back.")]
+    public static bool UndoButton { get; set; } = true;
+
+    [Category("On the map")]
     [DisplayName("Stamp size (%)"), Range(25, 300), Setting(Step = 5)]
     [Description("How big stamps are pasted. 100 is the size they were drawn at.")]
     public static int StampSize { get; set; } = 100;

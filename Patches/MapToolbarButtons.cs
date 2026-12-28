@@ -95,8 +95,10 @@ internal static class MapToolbarButtons
 
             // Picking up a stock tool must disarm ours, or the overlay would swallow the clicks
             // that NMapDrawingInput is waiting for.
+            // Undo isn't a tool: undoing a paste and pasting again shouldn't need re-arming.
             foreach (var name in new[] { "%DrawButton", "%EraseButton", "%ClearButton" })
             {
+                if (name == "%ClearButton" && ModMenuPage.UndoButton) continue;
                 if (__instance.GetNodeOrNull<NButton>(name) is not { } stock) continue;
                 stock.Connect(NClickableControl.SignalName.Released,
                     Callable.From<NButton>(_ => PasteMode.Exit()));

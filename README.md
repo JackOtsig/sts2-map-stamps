@@ -6,6 +6,8 @@ The map already lets you draw on it. Map Stamps lets you save a drawing and use 
 
 Save any drawing as a stamp and paste it as many times as you like. The map's drawing toolbar gets two new buttons: a **selector** for picking which stamp to paste, and a **paster** that drops it wherever you click. While a stamp is armed the cursor turns into it, so you can always tell which mode you're in.
 
+The map's erase-all button becomes an **undo** button. It takes back your last stroke, or the whole stamp you just pasted. If you'd rather have erase all, there's a setting for it in SSMM (see below).
+
 **Emoji:** every emoji in Discord, about 1,900 of them, is in the picker's Emoji tab, in Discord's categories. Search by Discord name, like :fire: or :thumbsup:. Click one to paste it, or right-click to save it to your stamps so you can put it in groups. Map drawings are one colour, so emoji are drawn as outlines in your character's colour, with dark parts like eyes and mouths shaded in. Skin tones would all look the same, so there's one of each.
 
 Your stamps are managed on four pages. If you have SSMM (Slay the Spire Mod Menu) 0.2.0 or newer, they're in its Control Panel, along with the mod's settings. Otherwise they're under Stamps in the Compendium. You don't need SSMM to use this mod.
@@ -50,6 +52,8 @@ The code in this repo is under the [MIT license](LICENSE). Some data in it is no
 地图本来就可以绘画。本模组可以把你在地图上的绘画保存为印章，之后反复粘贴。
 
 地图绘画工具栏会新增两个按钮：一个用来选择要粘贴的印章，一个用来把印章粘贴到你点击的位置。如果装有SSMM（Slay the Spire Mod Menu）0.2.0或更新版本，印章在SSMM的Control Panel中管理，那里还有本模组的设置；否则在百科大全中新增的“印章”页面里管理。本模组不需要SSMM也能使用。可以直接画新的印章，可以重命名、删除，也可以分组后按顺序或随机整组粘贴。
+
+地图上的“全部清除”按钮变为撤销按钮：撤销你最近的一笔，或刚盖下的整个印章。可以在SSMM中恢复为全部清除。
 
 印章选择器的“表情符号”标签页中有Discord的全部表情符号（约1,900个），按Discord的分类排列，可以用Discord名称（例如 :fire:）或中文名称搜索。点击即可盖章，右键点击可保存到你的印章。地图绘画只有一种颜色，所以表情符号会以你角色颜色的线条画出，眼睛、嘴巴等深色部分用斜线填充。表情符号形状描自Twemoji（© Twitter, Inc及其他贡献者，CC-BY 4.0），并重绘为单色线条。
 
