@@ -27,15 +27,23 @@ Emoji shapes traced from [Twemoji](https://github.com/jdecked/twemoji) (© Twitt
 
 ![](docs/image.png)
 
-![](docs/01-ssmm-stamps-screen-stamps.png)
+![](docs/01-save.png)
 
-![](docs/02-ssmm-stamps-screen-newstamp.png)
+![](docs/02-picker.png)
 
-![](docs/03-ssmm-stamps-screen-groups.png)
+![](docs/03-emoji.png)
 
-![](docs/04-ssmm-stamps-picker.png)
+![](docs/04-pad.png)
 
-![](docs/05-ssmm-ssmm-sts2mapstamps.png)
+![](docs/05-library.png)
+
+![](docs/06-groups.png)
+
+![](docs/07-undo.png)
+
+![](docs/08-partner.png)
+
+![](docs/09-settings.png)
 
 ## Building
 
